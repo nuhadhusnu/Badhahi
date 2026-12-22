@@ -1,0 +1,67 @@
+"use client";
+import Mascot from "@/components/Mascot";
+import Bar from "@/components/Bar";
+import { useT } from "@/lib/i18n";
+import { useEffect, useState } from "react";
+import { sb, me, upload, CATS } from "@/lib/sb";
+export default function Post() {
+  const T = useT();
+  const [type, setType] = useState("");
+  const [anon, setAnon] = useState(false);
+  const [mode, setMode] = useState("Drop-off point");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const [id, setId] = useState("");
+  useEffect(() => { me(); }, []);
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault(); setErr("");
+    const f = new FormData(e.currentTarget);
+    const files = (f.getAll("photos") as File[]).filter(x => x.size);
+    if (files.length > 4) return setErr("Choose up to 4 photos.");
+    if (type !== "ask" && !files.length) return setErr("Add at least one photo.");
+    const extra = (f.getAll("drop") as File[]).filter(x => x.size);
+    if (files.length + extra.length > 4) return setErr("Choose up to 4 photos.");
+    files.push(...extra);
+    if (type === "give" && anon) f.set("handover", mode === "Drop-off point" ? mode : `${mode} | ${f.get("t1")} – ${f.get("t2")}`);
+    ["photos", "drop", "t1", "t2"].forEach(k => f.delete(k)); setBusy(true);
+    try {
+      const row = Object.fromEntries([...f].filter(([, v]) => v !== ""));
+      const { data, error } = await sb.from("listings").insert({ ...row, type, anonymous: (type === "give" || type === "ask") && anon, photos: await Promise.all(files.map(upload)) }).select("id").single();
+      if (error) throw error;
+      setId(data.id);
+    } catch (x: any) { setErr(x.message); }
+    setBusy(false);
+  }
+  if (id) return <><h1>{T("Posted")}</h1>
+    <a href={`viber://forward?text=${encodeURIComponent(`${location.origin}/listing/${id}`)}`}><button>{T("Share to Viber")}</button></a>
+    <a href={`/listing/${id}`}>{T("View your post")}</a></>;
+  if (!type) return <div className="sheet"><div className="hello"><h1>{T("What would you like to do?")}</h1><Mascot /></div>
+    {[["give","Share for free","🎁"],["sell","Sell used items","🛍️"],["ask","Looking for something?","❓"],["swap","Exchange items","🔁"]].map(([t, d, e]) =>
+      <button key={t} onClick={() => setType(t)}><i aria-hidden>{e}</i><span><b>{T(t)}</b><small>{T(d)}</small></span></button>)}
+    <button className="quiet" onClick={() => history.back()}>{T("Cancel")}</button></div>;
+  return <form className={anon && (type === "give" || type === "ask") ? "night" : ""} onSubmit={submit}>
+    <Bar title="New post" />
+    <div className="tabs">{["give","swap","sell","ask"].map(t => <button type="button" key={t} aria-pressed={t === type} onClick={() => setType(t)}>{T(t)}</button>)}</div>
+    <input name="photos" type="file" accept="image/*" multiple />
+    <input dir="auto" name="title" placeholder={T("Title")} required />
+    <select name="category">{CATS.map(c => <option key={c} value={c}>{T(c)}</option>)}</select>
+    {type !== "ask" && <select name="condition"><option value="Like new">{T("Like new")}</option><option value="Good">{T("Good")}</option><option value="Needs minor fix">{T("Needs minor fix")}</option></select>}
+    {type === "ask" && <><div className="chips">{["Gift Needed","Borrow","Swap Offer"].map((v, n) => <label key={v}><input type="radio" name="ask_tag" value={v} defaultChecked={!n} />{T(v)}</label>)}</div>
+      <textarea dir="auto" name="note" placeholder={T("How urgent, and for how long?")} />
+      <label>{T("Return by (if borrowing)")}<input type="date" name="return_by" /></label></>}
+    {type === "swap" && <input dir="auto" name="wants" placeholder={T("Looking for")} required />}
+    {type === "sell" && <input name="price" type="number" min="0" step="0.01" placeholder={T("Price (MVR)")} required />}
+    {!(type === "give" && anon) && <input dir="auto" name="landmark" placeholder={T("Pickup landmark, e.g. near the school")} />}
+    {(type === "give" || type === "ask") && <label><input type="checkbox" checked={anon} onChange={e => setAnon(e.target.checked)} />{T("Incognito (Heyo Hithun): hide my name")}</label>}
+    {type === "give" && anon && <div className="reveal">
+      <div className="chips">{["Drop-off point","Time-window pickup"].map(v => <label key={v}><input type="radio" checked={mode === v} onChange={() => setMode(v)} />{T(v)}</label>)}</div>
+      {mode === "Drop-off point" ? <>
+        <input dir="auto" name="landmark" required placeholder={T("Neutral drop-off spot, e.g. café box")} />
+        <label>{T("Drop-off photo (optional)")}<input name="drop" type="file" accept="image/*" /></label></>
+      : <><div className="times"><label>{T("Start")}<input name="t1" type="time" defaultValue="16:00" required /></label><label>{T("End")}<input name="t2" type="time" defaultValue="17:00" required /></label></div>
+        <input dir="auto" name="landmark" required placeholder={T("Landmark")} /></>}
+    </div>}
+    <button disabled={busy}>{T(busy ? "Posting…" : "Post")}</button>
+    <p>{T(err)}</p>
+  </form>;
+}

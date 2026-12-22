@@ -1,0 +1,51 @@
+@import url("https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap");
+/* Dhivehi fonts: to change them, replace the files named here */
+@font-face{font-family:"Thaana";src:url("/fonts/mv.ttf");unicode-range:U+0780-07BF;size-adjust:108%;font-display:swap}
+@font-face{font-family:"ThaanaBold";src:url("/fonts/mv.ttf");unicode-range:U+0780-07BF;font-display:swap}
+@font-face{font-family:"ThaanaHead";src:url("/fonts/aammu.ttf");unicode-range:U+0780-07BF;size-adjust:115%;font-weight:100 900;font-display:swap}
+:root{--teal:#06636f;--ink:#0f2a2e;--soft:#5b6e72;--line:#e5ebec;--edge:#cbd6d8;--tint:#eef3f4}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:15px "Thaana",Figtree,sans-serif}
+[dir=rtl] body{line-height:2;font-size:16px}[dir=rtl] small,[dir=rtl] .status{font-size:15px;line-height:1.9}[dir=rtl] nav span{font-size:12px;line-height:1.9}[dir=rtl] select,[dir=rtl] input{line-height:1.8;min-height:54px}
+main{max-width:520px;margin:auto;padding:24px 20px 110px}
+h1,button,b,strong,.status,nav span{font-family:"ThaanaBold",Figtree,sans-serif}
+h1{font-size:24px;margin:16px 0 8px}a{color:var(--teal)}
+input,select,textarea,button{font:inherit;width:100%;min-height:48px;margin:6px 0;padding:10px 14px;border:1px solid var(--edge);border-radius:10px;background:#fff;color:inherit}
+button{background:var(--teal);border:0;border-radius:12px;color:#fff;font-weight:600}button:disabled{opacity:.5}
+input[type=file]{border:1px dashed #9db0b4;padding:36px 14px}
+input[type=checkbox]{width:20px;min-height:20px;accent-color:var(--teal);margin-inline-end:10px;vertical-align:middle}
+.head{display:flex;align-items:center;gap:8px}.head img{width:48px}.head div{flex:1}.head b{display:block;font-size:20px}small{display:block;font-size:13px;color:var(--soft)}
+.head .lang,.head .back{width:auto;min-height:44px;background:none;color:var(--ink);font-size:14px}.head .lang{border:1px solid var(--edge)}.head .back{font-size:26px;padding:0 8px}[dir=rtl] .back{transform:scaleX(-1)}
+.tabs{display:flex;gap:24px;border-bottom:1px solid var(--line);margin:14px 0}
+.tabs button{width:auto;margin:0;padding:0;border-radius:0;background:none;color:var(--soft);text-transform:capitalize;border-bottom:2px solid transparent}.tabs button[aria-pressed=true]{color:var(--teal);border-color:var(--teal)}
+.card{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}
+.thumb{width:84px;height:84px;flex:none;border-radius:10px;object-fit:cover;background:var(--tint)}.card b{display:block;font-size:16px}.card.done{opacity:.5}
+.status{font-size:13px;font-weight:600;color:#0b7a4b}.status::before{content:"● "}.ask .status{color:#1d5fb8}.reserved .status{color:#8a5a00}.done .status{color:var(--soft)}
+.photos{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px}.photos img{width:100%;aspect-ratio:4/3;object-fit:cover;scroll-snap-align:center;border-radius:10px}
+.row{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid var(--line)}.row span:first-child{color:var(--soft)}
+.msg{background:var(--tint);padding:10px 14px;border-radius:12px;margin:6px 0;margin-inline-end:40px}.msg.mine{background:#d8eef0;margin-inline:40px 0}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;background:#fff;border-top:1px solid var(--line);padding:8px 0 calc(8px + env(safe-area-inset-bottom))}
+nav a{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:60px;text-decoration:none;color:var(--soft);font-size:11px}nav a[aria-current]{color:var(--teal)}
+nav .plus i{display:flex;align-items:center;justify-content:center;width:44px;height:30px;border-radius:10px;background:var(--teal);color:#fff}nav i{display:flex;height:30px;align-items:center}
+button.quiet{background:none;color:var(--soft);font-size:13px}
+.thumb.icon{display:flex;align-items:center;justify-content:center;color:var(--teal);background:linear-gradient(135deg,#e6f3f4,#e2f6ee)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.chips label{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;padding:4px 10px;border:1px solid var(--edge);border-radius:10px}
+.chips label:has(:checked){border-color:var(--teal);background:#e6f3f4;color:var(--teal);font-weight:600}.chips label:has(:focus-visible){outline:2px solid var(--teal)}.chips input{position:absolute;opacity:0;width:1px;min-height:1px}
+.times{display:flex;gap:10px}.times label{flex:1}.reveal{animation:reveal .25s ease-out}@keyframes reveal{from{opacity:0;transform:translateY(-6px)}}
+@font-face{font-family:"ThaanaHead";src:url("/fonts/aammu.ttf");unicode-range:U+0780-07BF;size-adjust:115%;font-weight:100 900;font-display:swap}
+h1,.head b,.card b{font-family:"ThaanaHead",Figtree,sans-serif}
+/* Island design */
+:root{--teal:#0c6b6f;--tint:#e4f3f1;--line:#efe6d6}body,nav,main .card{background:#fff}body{background:#fdf7ec}
+.hello{display:flex;align-items:center;gap:8px;background:linear-gradient(120deg,#e9f6ee,#9fd6cf);border-radius:20px;padding:12px 16px;margin-top:14px;overflow:hidden}.hello>div:first-child,.hello h1{flex:1}.hello b{display:block;font-size:19px}
+.tabs{border:0;gap:8px}.tabs button{background:#fff;border:0;border-radius:20px;padding:0 15px;min-height:40px}.tabs button[aria-pressed=true]{background:var(--teal);color:#fff}
+main .card{border:0;border-radius:18px;padding:12px;margin:12px 0;box-shadow:0 3px 12px rgba(16,56,60,.08);justify-content:space-between}.card .info{flex:1;min-width:0}.card .thumb{width:112px;height:auto;min-height:124px}
+.badge{display:inline-block;border-radius:12px;padding:0 10px;font-size:12px;font-weight:700;background:#cfe9b6}.badge.sell{background:#ffd56a}.badge.ask{background:#cfe6fb}.badge.swap{background:#e5dbf6}
+button,.cta{border-radius:28px}
+.sheet,form.night{background:#0a5257;color:#fff;border-radius:24px;padding:16px}.sheet .hello{background:none}.sheet>button{display:flex;align-items:center;gap:14px;text-align:start;background:#fdf7ec;color:var(--ink);border-radius:18px;padding:12px 16px}.sheet i{font-size:28px;font-style:normal}.sheet>button.quiet{justify-content:center;background:rgba(255,255,255,.2);color:#fff}
+form.night small,form.night .head b,form.night .tabs button[aria-pressed=false]{color:inherit}form.night .tabs button[aria-pressed=false],form.night .back,form.night .lang{background:none;color:#fff}
+.welcome{text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}.welcome>img{width:220px}.welcome .lang{align-self:flex-end;width:auto;background:var(--teal)}.cta{display:block;width:100%;background:var(--teal);color:#fff;text-decoration:none;padding:14px}
+.me{text-align:center}.me .mascot{margin:auto}
+.mascot{flex:none;transform:translateY(var(--dy,0)) rotate(var(--tilt,0deg));transition:transform .2s}.mascot svg{width:100%;display:block;animation:bob 3s ease-in-out infinite;transform-origin:50% 90%}
+.mascot svg.hop{animation:hop .6s ease}.hop .eye{animation:wink .6s}.hop .spark{animation:spark .6s}
+@keyframes bob{50%{transform:translateY(3px) scale(1.02,.98)}}@keyframes hop{30%{transform:translateY(-14px) scale(.95,1.08)}60%{transform:scale(1.1,.9)}}@keyframes wink{50%{d:path("M38 55q7 1 14 0")}}@keyframes spark{50%{opacity:0;transform:translate(6px,-6px)}}
+@media (prefers-reduced-motion:reduce){.mascot,.mascot *{animation:none!important;transform:none!important}}
+.sheet b{display:block;text-transform:capitalize}.welcome{background:linear-gradient(#8fd6da,#fdf7ec 55%);border-radius:24px;padding:16px}
