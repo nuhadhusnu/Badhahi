@@ -1,4 +1,5 @@
 "use client";
+import Share from "@/components/Share";
 import Mascot from "@/components/Mascot";
 import Bar from "@/components/Bar";
 import { useT } from "@/lib/i18n";
@@ -33,7 +34,7 @@ export default function Post() {
     setBusy(false);
   }
   if (id) return <><h1>{T("Posted")}</h1>
-    <a href={`viber://forward?text=${encodeURIComponent(`${location.origin}/listing/${id}`)}`}><button>{T("Share to Viber")}</button></a>
+    <Share id={id} />
     <a href={`/listing/${id}`}>{T("View your post")}</a></>;
   if (!type) return <div className="sheet"><div className="hello"><h1>{T("What would you like to do?")}</h1><Mascot /></div>
     {[["give","Share for free","🎁"],["sell","Sell used items","🛍️"],["ask","Looking for something?","❓"],["swap","Exchange items","🔁"]].map(([t, d, e]) =>

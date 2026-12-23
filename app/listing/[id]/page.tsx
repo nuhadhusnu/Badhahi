@@ -1,4 +1,5 @@
 "use client";
+import Share from "@/components/Share";
 import Owner from "@/components/Owner";
 import Bar from "@/components/Bar";
 import { useT } from "@/lib/i18n";
@@ -36,6 +37,7 @@ export default function Listing() {
     <p>{l.note}</p>
     {[["From", l.anonymous ? T("Anonymous neighbor") : l.owner_name], ["Condition", T(l.condition || l.ask_tag)], ["Wants", l.wants], ["MVR", l.price], ["Handover", l.handover?.split(" | ").map((x: string) => T(x)).join(" · ")], ["Island", T(l.island)], ["Pickup", l.landmark], ["Return by", l.return_by]]
       .map(([k, v]) => v != null && v !== "" && <div className="row" key={k}><span>{T(k)}</span><span>{v}</span></div>)}
+    <Share id={id} title={l.title} />
     {l.mine && <Owner id={id} status={l.status} />}
     {!l.mine && l.status === "open" && <>
       <textarea dir="auto" value={text} onChange={e => setText(e.target.value)} placeholder={l.type === "swap" ? "What are you offering?" : "e.g. I can pick up after 5 PM"} />
