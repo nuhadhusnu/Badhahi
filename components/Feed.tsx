@@ -34,7 +34,7 @@ export default function Feed({ only }: { only?: string }) {
     <Island all value={island} onChange={pick} />
     {err && <p>Could not load listings: {err}</p>}
     {!items ? <p>{T("Loading…")}</p> : !items.length && !err && <p>{T("Nothing here yet. Tap + to post the first one.")}</p>}
-    {items?.map(i => <Link href={`/listing/${i.id}`} key={i.id} className={`card ${i.status}`}>
+    <div className="feed">{items?.map(i => <Link href={`/listing/${i.id}`} key={i.id} className={`card ${i.status}`}>
       <div className="info">
         <span className={`badge ${i.type}`}>{T({ give: "Share for free", sell: "sell", ask: "ask", swap: "swap" }[i.type as "give"])}</span>
         <b>{i.title}</b>
@@ -44,6 +44,6 @@ export default function Feed({ only }: { only?: string }) {
         <span className="status">{T(label(i.type, i.status))}</span>
       </div>
       {i.photos[0] ? <img className="thumb" src={i.photos[0]} alt="" /> : <Thumb category={i.category} />}
-    </Link>)}
+    </Link>)}</div>
   </>;
 }

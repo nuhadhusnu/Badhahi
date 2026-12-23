@@ -1,0 +1,48 @@
+"use client";
+import { useEffect, useState } from "react";
+import { useParams } from "next/navigation";
+import { sb, me, upload, CATS } from "@/lib/sb";
+import { useT } from "@/lib/i18n";
+import Bar from "@/components/Bar";
+export default function Edit() {
+  const T = useT();
+  const { id } = useParams<{ id: string }>();
+  const [l, setL] = useState<any>();
+  const [err, setErr] = useState("");
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { me().then(async uid => { if (!uid) return;
+    setL((await sb.from("listings").select().eq("id", id).eq("owner_id", uid).maybeSingle()).data); }); }, [id]);
+  if (l === undefined) return <p>{T("Loading…")}</p>;
+  if (!l) return <p>{T("This post is closed or gone.")}</p>;
+  async function save(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault(); setErr("");
+    const f = new FormData(e.currentTarget);
+    const files = (f.getAll("photos") as File[]).filter(x => x.size);
+    if (files.length > 4) return setErr(T("Choose up to 4 photos."));
+    f.delete("photos"); setBusy(true);
+    try {
+      const row: Record<string, any> = Object.fromEntries(f);
+      if (l.type === "give" || l.type === "ask") row.anonymous = f.has("anonymous");
+      if (files.length) row.photos = await Promise.all(files.map(upload));
+      const { error } = await sb.from("listings").update(row).eq("id", id).select("id").single();
+      if (error) throw error;
+      location.assign(`/listing/${id}`);
+    } catch (x: any) { setErr(x.message); setBusy(false); }
+  }
+  const input = (name: string, label: string, props: React.InputHTMLAttributes<HTMLInputElement> = {}) =>
+    <label>{T(label)}<input dir="auto" name={name} defaultValue={l[name] ?? ""} {...props} /></label>;
+  return <form onSubmit={save}>
+    <Bar title="Edit post" />
+    {input("title", "Title", { required: true })}
+    <label>{T("Category")}<select name="category" defaultValue={l.category}>{CATS.map(c => <option key={c} value={c}>{T(c)}</option>)}</select></label>
+    {l.type !== "ask" && <label>{T("Condition")}<select name="condition" defaultValue={l.condition || "Good"}>{["Like new","Good","Needs minor fix"].map(c => <option key={c} value={c}>{T(c)}</option>)}</select></label>}
+    {l.type === "ask" && <label>{T("Description")}<textarea dir="auto" name="note" defaultValue={l.note || ""} /></label>}
+    {l.type === "swap" && input("wants", "Looking for", { required: true })}
+    {l.type === "sell" && input("price", "Price (MVR)", { type: "number", min: 0, step: "0.01", required: true })}
+    {input("landmark", "Landmark")}
+    <label>{T("Replace photos")}<input type="file" name="photos" accept="image/*" multiple /></label>
+    {(l.type === "give" || l.type === "ask") && <label><input type="checkbox" name="anonymous" defaultChecked={l.anonymous} />{T("Incognito (Heyo Hithun): hide my name")}</label>}
+    <button disabled={busy}>{T("Save changes")}</button>
+    <p>{err}</p>
+  </form>;
+}

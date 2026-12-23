@@ -1,4 +1,5 @@
 "use client";
+import Owner from "@/components/Owner";
 import Bar from "@/components/Bar";
 import { useT } from "@/lib/i18n";
 import { useEffect, useState } from "react";
@@ -11,7 +12,9 @@ export default function Listing() {
   const [text, setText] = useState("");
   const [anon, setAnon] = useState(false);
   const [err, setErr] = useState("");
-  useEffect(() => { sb.from("feed").select().eq("id", id).maybeSingle().then(({ data }) => {
+  useEffect(() => { sb.from("feed").select().eq("id", id).maybeSingle().then(async ({ data }) => {
+    // Old completed posts leave the feed; their owner can still open them.
+    if (!data) { const own = await sb.from("listings").select().eq("id", id).maybeSingle(); if (own.data) data = { ...own.data, mine: true }; }
     setL(data); if (data?.type === "sell") setText(T("Is this still available?")); }); }, [id]);
   if (l === undefined) return <p>{T("Loading…")}</p>;
   if (!l) return <p>{T("This post is closed or gone.")}</p>;
@@ -33,6 +36,7 @@ export default function Listing() {
     <p>{l.note}</p>
     {[["From", l.anonymous ? T("Anonymous neighbor") : l.owner_name], ["Condition", T(l.condition || l.ask_tag)], ["Wants", l.wants], ["MVR", l.price], ["Handover", l.handover?.split(" | ").map((x: string) => T(x)).join(" · ")], ["Island", T(l.island)], ["Pickup", l.landmark], ["Return by", l.return_by]]
       .map(([k, v]) => v != null && v !== "" && <div className="row" key={k}><span>{T(k)}</span><span>{v}</span></div>)}
+    {l.mine && <Owner id={id} status={l.status} />}
     {!l.mine && l.status === "open" && <>
       <textarea dir="auto" value={text} onChange={e => setText(e.target.value)} placeholder={l.type === "swap" ? "What are you offering?" : "e.g. I can pick up after 5 PM"} />
       {l.type === "ask" && <label><input type="checkbox" checked={anon} onChange={e => setAnon(e.target.checked)} />{T("Reply anonymously")}</label>}

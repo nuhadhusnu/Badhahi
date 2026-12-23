@@ -3,7 +3,7 @@ export const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL || "http://l
 export const CATS = ["Home","Baby & Kids","Electronics","Clothes","Plants/Produce","Other"];
 export const label = (type: string, s: string) =>
   type === "ask" ? { open: "Needed", reserved: "Arranged", done: "Fulfilled" }[s]
-  : { open: "Available", reserved: "Reserved", done: { give: "Given", swap: "Swapped", sell: "Sold" }[type] }[s];
+  : { open: "Available", reserved: "Unavailable", done: { give: "Given", swap: "Swapped", sell: "Sold" }[type] }[s];
 export async function me() {
   const { data } = await sb.auth.getUser();
   if (!data.user) { location.href = "/login"; return; }

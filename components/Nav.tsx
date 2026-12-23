@@ -6,6 +6,6 @@ const items = [["/","Home","M4 11l8-7 8 7v9H4z"],["/requests","Requests","M5 6h1
 export default function Nav() {
   const T = useT(); const path = usePathname();
   if (path === "/welcome" || path === "/login") return null;
-  return <nav dir="ltr">{items.map(([href, name, d]) => <Link key={href} href={href} className={href === "/post" ? "plus" : ""} aria-current={path === href ? "page" : undefined}>
+  return <nav>{items.map(([href, name, d]) => <Link key={href} href={href} className={href === "/post" ? "plus" : ""} aria-current={path === href ? "page" : undefined}>
     <i><svg aria-hidden width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg></i><span>{T(name)}</span></Link>)}</nav>;
 }
