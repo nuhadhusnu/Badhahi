@@ -1,12 +1,15 @@
 # Badhahi
 1. Supabase: new project, run `supabase/schema.sql`, then `supabase/update.sql`, in SQL Editor.
-2. Supabase: Authentication > Sign In / Providers > Phone: enable and add an SMS provider (for testing, add test numbers with fixed codes).
+2. Supabase login setup:
+   - Authentication > URL Configuration: set Site URL to your Vercel address and add `https://YOUR-APP.vercel.app/login` to Redirect URLs.
+   - Email: keep the Email provider enabled. Add custom SMTP (Authentication > Emails > SMTP Settings), otherwise mail only reaches your own team.
+   - Google: in Google Cloud Console create an OAuth client (Web application), use the callback URL shown under Supabase's Google provider, then paste the Client ID and secret into Supabase.
 3. GitHub: new repository, upload everything in this folder.
 4. Vercel: Import the repository; add the two variables from `env.example` (Supabase Project Settings > API: URL and anon/publishable key); Deploy.
 
 Local: copy `env.example` to `.env.local`, then `npm install && npm run dev`.
 
 ## Make yourself admin
-Sign in to the app once, then run in SQL Editor (your number, with 960 and no +):
-`insert into admins select id from auth.users where phone = '9607XXXXXX';`
+Sign in to the app once, then run in SQL Editor:
+`insert into admins select id from auth.users where email = 'you@example.com';`
 Then open Profile > Admin. To unblock someone, delete their row from the `blocked` table.

@@ -6,8 +6,10 @@ export const label = (type: string, s: string) =>
   : { open: "Available", reserved: "Reserved", done: { give: "Given", swap: "Swapped", sell: "Sold" }[type] }[s];
 export async function me() {
   const { data } = await sb.auth.getUser();
-  if (!data.user) location.href = "/login";
-  return data.user?.id;
+  if (!data.user) { location.href = "/login"; return; }
+  const p = await sb.from("profiles").select("id").eq("id", data.user.id).maybeSingle();
+  if (!p.data && !p.error) { location.href = "/login"; return; }
+  return data.user.id;
 }
 // Redrawing on a canvas strips GPS and camera metadata, which protects anonymous givers.
 export async function upload(file: File) {

@@ -1,41 +1,59 @@
 "use client";
-import Island from "@/components/Island";
-import { useT } from "@/lib/i18n";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { sb } from "@/lib/sb";
+import { useT, LangButton } from "@/lib/i18n";
+import Island from "@/components/Island";
 export default function Login() {
   const T = useT();
-  const [step, setStep] = useState(0);
-  const [phone, setPhone] = useState("+960");
-  const [value, setValue] = useState("");
-  const [err, setErr] = useState("");
+  const [uid, setUid] = useState("");
+  const [email, setEmail] = useState("");
+  const [name, setName] = useState("");
   const [island, setIsland] = useState("");
-  async function next(e: React.FormEvent) {
-    e.preventDefault(); setErr("");
-    if (step === 0) {
-      const { error } = await sb.auth.signInWithOtp({ phone });
-      if (error) return setErr(error.message);
-      setStep(1);
-    } else if (step === 1) {
-      const { data, error } = await sb.auth.verifyOtp({ phone, token: value, type: "sms" });
-      if (error) return setErr(error.message);
-      const p = await sb.from("profiles").select().eq("id", data.user!.id).maybeSingle();
-      if (p.data) return location.assign("/");
-      setStep(2);
-    } else {
-      const { data } = await sb.auth.getUser();
-      const { error } = await sb.from("profiles").insert({ id: data.user!.id, name: value, island });
-      if (error) return setErr(error.message);
-      return location.assign("/");
-    }
-    setValue("");
+  const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    const err = new URLSearchParams(location.hash.slice(1)).get("error_description");
+    if (err) setMsg(err);
+    const { data } = sb.auth.onAuthStateChange((_e, session) => {
+      // Run outside the auth callback so the profile query cannot deadlock it.
+      if (session) setTimeout(async () => {
+        const p = await sb.from("profiles").select("id").eq("id", session.user.id).maybeSingle();
+        if (p.error) setMsg(p.error.message);
+        else if (p.data) location.assign("/");
+        else setUid(session.user.id);
+      });
+    });
+    return () => data.subscription.unsubscribe();
+  }, []);
+  const back = () => `${location.origin}/login`;
+  async function sendLink(e: React.FormEvent) {
+    e.preventDefault(); setBusy(true); setMsg("");
+    const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: back() } });
+    setMsg(error ? error.message : T("Check your email for the login link")); setBusy(false);
   }
-  return <form onSubmit={next}>
-    <img src="/logo.png" alt="ބަދަހި" width="100%" />
-    {step === 0 ? <label>{T("Phone number")}<input type="tel" required value={phone} onChange={e => setPhone(e.target.value)} /></label>
-     : <label>{T(step === 1 ? "Code from SMS" : "Display name")}<input required value={value} onChange={e => setValue(e.target.value)} /></label>}
-    {step === 2 && <Island value={island} onChange={setIsland} />}
-    <button>{T(["Send code","Verify","Start sharing"][step])}</button>
-    <p>{err}</p>
-  </form>;
+  async function google() {
+    const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: back() } });
+    if (error) setMsg(error.message);
+  }
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    const { error } = await sb.from("profiles").insert({ id: uid, name: name.trim(), island });
+    if (error) setMsg(error.message); else location.assign("/");
+  }
+  return <>
+    <div className="head"><div /><LangButton /></div>
+    <img src="/logo.png" alt="ބަދަހި" style={{ width: "70%", display: "block", margin: "auto" }} />
+    {uid ? <form onSubmit={save}>
+      <label>{T("Display name")}<input dir="auto" required value={name} onChange={e => setName(e.target.value)} /></label>
+      <Island value={island} onChange={setIsland} />
+      <button>{T("Start sharing")}</button>
+    </form> : <>
+      <button onClick={google}>{T("Continue with Google")}</button>
+      <form onSubmit={sendLink}>
+        <label>{T("Email address")}<input type="email" required dir="ltr" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} /></label>
+        <button disabled={busy}>{T("Send login link")}</button>
+      </form>
+    </>}
+    <p role="status">{msg}</p>
+  </>;
 }
