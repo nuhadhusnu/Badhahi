@@ -12,7 +12,7 @@ Local: copy `env.example` to `.env.local`, then `npm install && npm run dev`.
 Then run `supabase/hide-unavailable.sql` once.
 
 For the admin panel, run `supabase/admin.sql` once.
-Then run `supabase/banner-dhivehi.sql` and `supabase/security.sql` once.
+Then run `supabase/banner-dhivehi.sql`, `supabase/security.sql` and `supabase/roles.sql` once.
 
 ## Make yourself admin
 Sign in to the app once, then run in SQL Editor:

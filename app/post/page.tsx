@@ -13,6 +13,7 @@ export default function Post() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [id, setId] = useState("");
+  const [approved, setApproved] = useState(true);
   useEffect(() => { me(); }, []);
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault(); setErr("");
@@ -27,14 +28,14 @@ export default function Post() {
     ["photos", "drop", "t1", "t2"].forEach(k => f.delete(k)); setBusy(true);
     try {
       const row = Object.fromEntries([...f].filter(([, v]) => v !== ""));
-      const { data, error } = await sb.from("listings").insert({ ...row, type, anonymous: (type === "give" || type === "ask") && anon, photos: await Promise.all(files.map(upload)) }).select("id").single();
+      const { data, error } = await sb.from("listings").insert({ ...row, type, anonymous: (type === "give" || type === "ask") && anon, photos: await Promise.all(files.map(upload)) }).select("id,approved").single();
       if (error) throw error;
-      setId(data.id);
+      setApproved(data.approved); setId(data.id);
     } catch (x: any) { setErr(x.message); }
     setBusy(false);
   }
-  if (id) return <><h1>{T("Posted")}</h1>
-    <Share id={id} />
+  if (id) return <><h1>{T(approved ? "Posted" : "Sent for approval")}</h1>
+    {approved ? <Share id={id} /> : <p className="notice">{T("An admin will check your post before others can see it.")}</p>}
     <a href={`/listing/${id}`}>{T("View your post")}</a></>;
   if (!type) return <div className="sheet"><div className="hello"><h1>{T("What would you like to do?")}</h1><Mascot /></div>
     {[["give","Share for free","🎁"],["sell","Sell/Buy used items","🛍️"],["ask","Looking for something?","❓"],["swap","Exchange items","🔁"]].map(([t, d, e]) =>

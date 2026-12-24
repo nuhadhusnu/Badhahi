@@ -3,8 +3,8 @@ import { lines } from "@/lib/settings";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { sb, me, CATS } from "@/lib/sb";
-const TABS = ["Overview","Users","Posts","Reports","Islands","Branding & Home"];
-const COLS = "id,title,note,category,island,status,hidden,anonymous,photos";
+const TABS = ["Overview","Approvals","Users","Posts","Reports","Islands","Branding & Home"];
+const COLS = "id,title,note,category,island,status,hidden,anonymous,photos,approved";
 const FIELDS = [["home_banner_title","Banner title"],["home_banner_subtitle","Banner subtitle"],["home_banner_cta_text","Button text"],["home_banner_cta_link","Button link (/post or https://…)"],["announcement_bar","Announcement bar"],["home_banner_title_dv","Banner title (Dhivehi)"],["home_banner_subtitle_dv","Banner subtitle (Dhivehi)"],["home_banner_cta_text_dv","Button text (Dhivehi)"],["announcement_bar_dv","Announcement bar (Dhivehi)"]];
 
 export default function Admin() {
@@ -14,6 +14,7 @@ export default function Admin() {
   const [stats, setStats] = useState<Record<string, number>>({});
   const [users, setUsers] = useState<any[]>([]);
   const [posts, setPosts] = useState<any[]>([]);
+  const [pending, setPending] = useState<any[]>([]);
   const [reports, setReports] = useState<any[]>([]);
   const [islands, setIslands] = useState<string[]>([]);
   const [s, setS] = useState<any>({});
@@ -24,10 +25,13 @@ export default function Admin() {
   const [msg, setMsg] = useState("");
 
   const load = useCallback(async () => {
-    const [a, b, c, d, e] = await Promise.all([sb.rpc("admin_overview"), sb.rpc("admin_users"), sb.rpc("admin_report_list"),
-      sb.from("islands").select().order("name"), sb.from("app_settings").select().maybeSingle()]);
-    const error = a.error || b.error || c.error || d.error || e.error;
-    if (error) setMsg(`${error.message}. Have you run supabase/admin.sql?`);
+    const [a, b, c, d, e, p] = await Promise.all([sb.rpc("admin_overview"), sb.rpc("admin_users"), sb.rpc("admin_report_list"),
+      sb.from("islands").select().order("name"), sb.from("app_settings").select().maybeSingle(),
+      // No owner_id here, so incognito posters stay private while being checked.
+      sb.from("listings").select("id,type,title,note,category,condition,price,wants,landmark,handover,island,anonymous,photos").eq("approved", false).order("created_at")]);
+    const error = a.error || b.error || c.error || d.error || e.error || p.error;
+    setPending(p.data || []);
+    if (error) setMsg(`${error.message}. Have you run supabase/roles.sql?`);
     setStats(a.data || {}); setUsers(b.data || []); setReports(c.data || []); setIslands(d.data?.map(x => x.name) || []); setS(e.data || {});
   }, []);
   const loadPosts = useCallback(async () => {
@@ -99,19 +103,29 @@ export default function Admin() {
   if (ok === undefined) return <p>Loading…</p>;
   if (!ok) return <p>Admins only.</p>;
   return <div className="admin"><h1>Admin</h1>
-    <div className="tabs">{TABS.map(t => <button key={t} aria-pressed={t === tab} onClick={() => setTab(t)}>{t}</button>)}</div>
+    <div className="tabs">{TABS.map(t => <button key={t} aria-pressed={t === tab} onClick={() => setTab(t)}>{t}{t === "Approvals" && pending.length > 0 && ` (${pending.length})`}</button>)}</div>
     <p role="status">{msg}</p>
 
     {tab === "Overview" && <><div className="stats">{Object.entries(stats).map(([k, v]) => <div className="box" key={k}><strong>{v}</strong><small>{k}</small></div>)}</div>
+      <button onClick={() => setTab("Approvals")}>Check waiting posts ({pending.length})</button>
       <button onClick={() => setTab("Reports")}>Review pending reports ({reports.length})</button></>}
+
+    {tab === "Approvals" && <>{!pending.length && <p>No posts waiting.</p>}{pending.map(p => <div className="box" key={p.id}>
+      {p.photos.map((src: string) => <img className="preview" key={src} src={src} alt="" />)}<b dir="auto">{p.title}</b>
+      <small>{[p.type, p.category, p.condition, p.price != null && `MVR ${p.price}`, p.island || "No island", p.anonymous && "Anonymous"].filter(Boolean).join(" · ")}</small>
+      {[p.note, p.wants && `Wants: ${p.wants}`, p.landmark && `Pickup: ${p.landmark}`, p.handover].filter(Boolean).map(x => <p dir="auto" key={x}>{x}</p>)}
+      <div className="acts"><button onClick={() => run(sb.from("listings").update({ approved: true }).eq("id", p.id).select("id").single(), "Approved")}>Approve</button>
+        <button className="danger" onClick={() => ask(`Reject and delete "${p.title}"?`, () => sb.from("listings").delete().eq("id", p.id))}>Reject</button></div>
+    </div>)}</>}
 
     {tab === "Users" && <><input type="search" placeholder="Search name, contact or island" value={uq} onChange={e => setUq(e.target.value)} />
       {users.filter(u => `${u.name} ${u.contact} ${u.island}`.toLowerCase().includes(uq.toLowerCase())).map(u => <div className="box" key={u.id}>
-        <b>{u.name}</b><small>{u.contact} · {u.island || "No island"} · Joined {new Date(u.joined).toLocaleDateString()} · {u.posts} posts · {u.blocked ? "Blocked" : "Active"}{u.admin && " · Admin"}</small>
+        <b>{u.name}</b><small>{u.contact} · {u.island || "No island"} · Joined {new Date(u.joined).toLocaleDateString()} · {u.posts} posts · {u.blocked ? "Blocked" : "Active"} · {u.owner ? "Owner" : u.admin ? "Admin" : u.pro ? "Pro" : "Normal"}</small>
         <div className="acts"><button onClick={() => { setF({ q: "", status: "", island: "", category: "", owner: u.id }); setTab("Posts"); }}>Posts</button>
-          {u.id !== uid && <>
-            <button onClick={() => ask(`${u.blocked ? "Unblock" : "Block"} ${u.name}?`, () => u.blocked ? sb.from("blocked").delete().eq("user_id", u.id) : sb.from("blocked").insert({ user_id: u.id }))}>{u.blocked ? "Unblock" : "Block"}</button>
-            <button onClick={() => ask(`${u.admin ? "Remove admin from" : "Make admin:"} ${u.name}?`, () => u.admin ? sb.from("admins").delete().eq("user_id", u.id) : sb.from("admins").insert({ user_id: u.id }))}>{u.admin ? "Remove admin" : "Make admin"}</button></>}</div>
+          {!u.admin && <button onClick={() => ask(u.pro ? `Make ${u.name} a normal user?` : `Make ${u.name} a Pro user? Their posts will skip approval.`, () => u.pro ? sb.from("pro_users").delete().eq("user_id", u.id) : sb.from("pro_users").insert({ user_id: u.id }))}>{u.pro ? "Remove Pro" : "Make Pro"}</button>}
+          {u.id !== uid && !u.owner && <>
+            {(!u.admin || u.blocked) && <button onClick={() => ask(`${u.blocked ? "Unblock" : "Block"} ${u.name}?`, () => u.blocked ? sb.from("blocked").delete().eq("user_id", u.id) : sb.from("blocked").insert({ user_id: u.id }))}>{u.blocked ? "Unblock" : "Block"}</button>}
+            {users.find(x => x.id === uid)?.owner && <button onClick={() => ask(`${u.admin ? "Remove admin from" : "Make admin:"} ${u.name}?`, () => u.admin ? sb.from("admins").delete().eq("user_id", u.id) : sb.from("admins").insert({ user_id: u.id }))}>{u.admin ? "Remove admin" : "Make admin"}</button>}</>}</div>
       </div>)}</>}
 
     {tab === "Posts" && <><input type="search" placeholder="Search titles" value={f.q} onChange={e => setF({ ...f, q: e.target.value })} />
@@ -129,7 +143,7 @@ export default function Admin() {
           <select value={edit.state} onChange={e => setEdit({ ...edit, state: e.target.value })}>{[["open","Available"],["reserved","Unavailable"],["done","Completed"],["hidden","Hidden"]].map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
           <div className="acts"><button>Save</button><button type="button" onClick={() => setEdit(undefined)}>Cancel</button></div>
         </form> : <div className="box" key={p.id}>{p.photos[0] && <img className="preview" src={p.photos[0]} alt="" />}
-          <b>{p.title}</b><small>{p.category} · {p.island || "No island"} · {p.hidden ? "Hidden" : p.status}{p.anonymous && " · Anonymous"}</small>
+          <b>{p.title}</b><small>{p.category} · {p.island || "No island"} · {p.hidden ? "Hidden" : !p.approved ? "Waiting approval" : p.status}{p.anonymous && " · Anonymous"}</small>
           <div className="acts"><button onClick={() => setEdit({ ...p, state: p.hidden ? "hidden" : p.status })}>Edit</button>
             <button className="danger" onClick={() => ask(`Delete "${p.title}"?`, () => sb.from("listings").delete().eq("id", p.id))}>Delete</button></div>
         </div>)}</>}
