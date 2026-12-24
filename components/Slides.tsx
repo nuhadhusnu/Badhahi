@@ -12,7 +12,7 @@ export default function Slides({ images }: { images: string[] }) {
   if (!images.length) return null;
   return <div className="slides">
     <div ref={ref} dir="ltr" onScroll={e => setI(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}>
-      {images.map((src, n) => <img key={src} src={src} alt="" className={n === i ? "on" : ""} onError={e => { e.currentTarget.style.visibility = "hidden"; }} />)}
+      {images.map((src, n) => <img key={src} src={src} alt="" onError={e => { e.currentTarget.style.visibility = "hidden"; }} />)}
     </div>
     {images.length > 1 && <span dir="ltr">{images.map((src, n) => <button key={src} aria-label={`Photo ${n + 1}`} aria-current={n === i} onClick={() => go(n)} />)}</span>}
   </div>;
