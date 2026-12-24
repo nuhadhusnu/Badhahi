@@ -3,11 +3,13 @@ import Share from "@/components/Share";
 import Owner from "@/components/Owner";
 import Bar from "@/components/Bar";
 import { useT } from "@/lib/i18n";
+import { useIslandName } from "@/lib/islands";
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { sb, me, label } from "@/lib/sb";
 export default function Listing() {
   const T = useT();
+  const isle = useIslandName();
   const { id } = useParams<{ id: string }>();
   const [l, setL] = useState<any>();
   const [text, setText] = useState("");
@@ -35,7 +37,7 @@ export default function Listing() {
     <h1>{l.title}</h1>
     <p className={l.status}><span className="status">{T(label(l.type, l.status))}</span></p>
     <p>{l.note}</p>
-    {[["From", l.anonymous ? T("Anonymous neighbor") : l.owner_name], ["Condition", T(l.condition || l.ask_tag)], ["Wants", l.wants], ["MVR", l.price], ["Handover", l.handover?.split(" | ").map((x: string) => T(x)).join(" · ")], ["Island", T(l.island)], ["Pickup", l.landmark], ["Return by", l.return_by]]
+    {[["From", l.anonymous ? T("Anonymous neighbor") : l.owner_name], ["Condition", T(l.condition || l.ask_tag)], ["Wants", l.wants], ["MVR", l.price], ["Handover", l.handover?.split(" | ").map((x: string) => T(x)).join(" · ")], ["Island", isle(l.island)], ["Pickup", l.landmark], ["Return by", l.return_by]]
       .map(([k, v]) => v != null && v !== "" && <div className="row" key={k}><span>{T(k)}</span><span>{v}</span></div>)}
     {l.approved === false ? <p className="notice">{T("Waiting for approval")}</p> : <Share id={id} title={l.title} />}
     {l.mine && <Owner id={id} status={l.status} />}

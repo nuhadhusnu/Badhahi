@@ -80,3 +80,13 @@ body:not(:has(nav)){padding:0}
 .topbar{top:0;margin-top:-24px;height:calc(68px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top);display:flex;align-items:center}.topbar .head{flex:1;padding:0}
 .filters{top:calc(68px + env(safe-area-inset-top));padding-bottom:2px;margin-top:6px}
 @media (min-width:800px){.topbar,.filters{margin-inline:-32px;padding-inline:32px}.topbar{margin-top:-32px}}
+/* Island picker */
+.pick{display:block;width:100%;background:#fff;color:var(--ink);border:1px solid var(--edge);border-radius:12px;padding:12px 14px;text-align:start;font-weight:400}.pick::after{content:"▾";float:inline-end}
+.pick-icon{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;display:flex;align-items:center;justify-content:center;background:none;border:0;color:inherit}
+.picker{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center;color:var(--ink);text-align:start}
+.picker>div{background:#fdf7ec;width:100%;max-width:520px;height:85dvh;border-radius:20px 20px 0 0;display:flex;flex-direction:column;overflow:hidden}
+.picker header{display:flex;gap:8px;padding:12px}.picker header input{flex:1;margin:0;min-width:0}.picker header button{width:48px;flex:none;margin:0;padding:0}
+.picker .list{overflow-y:auto;padding:0 12px 24px;overscroll-behavior:contain}
+.picker h2{font-size:14px;margin:14px 4px 6px;color:var(--teal)}.picker h2 small{color:#667}
+.picker .list button{display:block;width:100%;margin:4px 0;background:#fff;color:var(--ink);border:0;border-radius:12px;padding:12px 14px;text-align:start;font-weight:500}
+.picker .list button[aria-pressed=true]{background:var(--teal);color:#fff}

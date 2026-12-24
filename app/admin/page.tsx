@@ -1,5 +1,6 @@
 "use client";
 import { lines } from "@/lib/settings";
+import { ATOLLS, findIslands, type Isle } from "@/lib/islands";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { sb, me, CATS } from "@/lib/sb";
@@ -22,6 +23,9 @@ export default function Admin() {
   const [uq, setUq] = useState("");
   const [edit, setEdit] = useState<any>();
   const [name, setName] = useState("");
+  const [atoll, setAtoll] = useState("");
+  const [iq, setIq] = useState("");
+  const [isles, setIsles] = useState<Isle[]>([]);
   const [msg, setMsg] = useState("");
 
   const load = useCallback(async () => {
@@ -32,7 +36,7 @@ export default function Admin() {
     const error = a.error || b.error || c.error || d.error || e.error || p.error;
     setPending(p.data || []);
     if (error) setMsg(`${error.message}. Have you run supabase/roles.sql?`);
-    setStats(a.data || {}); setUsers(b.data || []); setReports(c.data || []); setIslands(d.data?.map(x => x.name) || []); setS(e.data || {});
+    setStats(a.data || {}); setUsers(b.data || []); setReports(c.data || []); setIslands(d.data?.map(x => x.name) || []); setIsles(d.data || []); setS(e.data || {});
   }, []);
   const loadPosts = useCallback(async () => {
     let q = sb.from("listings").select(COLS);
@@ -156,9 +160,12 @@ export default function Admin() {
         <button className="danger" onClick={() => ask("Delete this post and block its owner?", () => sb.rpc("admin_act", { l: r.listing_id, act: "block" }))}>Delete and block</button></div>
     </div>)}</>}
 
-    {tab === "Islands" && <><form className="acts" onSubmit={e => { e.preventDefault(); if (name.trim()) run(sb.from("islands").insert({ name: name.trim() })); setName(""); }}>
-      <input maxLength={60} placeholder="New island name" value={name} onChange={e => setName(e.target.value)} /><button>Add island</button></form>
-      {islands.map(n => <div className="box" key={n}><b>{n}</b><div className="acts"><button onClick={() => renameIsland(n)}>Rename</button><button className="danger" onClick={() => removeIsland(n)}>Delete</button></div></div>)}</>}
+    {tab === "Islands" && <><form className="acts" onSubmit={e => { e.preventDefault(); const n = name.trim(); if (!n || !atoll) return;
+        run(sb.from("islands").insert({ name: atoll === "Male" ? n : `${atoll}. ${n}`, atoll })); setName(""); }}>
+      <select required value={atoll} onChange={e => setAtoll(e.target.value)}><option value="">Atoll</option>{ATOLLS.map(a => <option key={a[0]} value={a[0]}>{a[1]}</option>)}</select>
+      <input required maxLength={50} placeholder="New island name" value={name} onChange={e => setName(e.target.value)} /><button>Add island</button></form>
+      <input type="search" placeholder="Search atoll or island" value={iq} onChange={e => setIq(e.target.value)} />
+      {findIslands(isles, iq).map(g => <div key={g.code || g.name}><h2>{g.name}</h2>{g.islands.map(({ name: n }) => <div className="box" key={n}><b>{n}</b><div className="acts"><button onClick={() => renameIsland(n)}>Rename</button><button className="danger" onClick={() => removeIsland(n)}>Delete</button></div></div>)}</div>)}</>}
 
     {tab === "Branding & Home" && <>{image("logo_url", "Logo")}{slides()}
       <label><input type="checkbox" checked={s.home_banner_show ?? true} onChange={e => setS({ ...s, home_banner_show: e.target.checked })} />Show home banner</label>

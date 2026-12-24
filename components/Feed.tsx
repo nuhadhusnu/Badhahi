@@ -6,11 +6,13 @@ import { useEffect, useState } from "react";
 import { sb, label } from "@/lib/sb";
 import { useT, useLang, LangButton } from "@/lib/i18n";
 import Island from "@/components/Island";
+import { useIslands, useIslandName } from "@/lib/islands";
 import Thumb from "@/components/Thumb";
 import Mascot from "@/components/Mascot";
 
 export default function Feed({ only }: { only?: string }) {
   const T = useT();
+  const isle = useIslandName(), islands = useIslands();
   const [tab, setTab] = useState(only || "all");
   const [items, setItems] = useState<any[] | null>(null);
   const s = useSettings();
@@ -25,6 +27,7 @@ export default function Feed({ only }: { only?: string }) {
   useEffect(() => { const h = new Date().getHours(); setHi(h < 12 ? "Good morning!" : h < 17 ? "Good afternoon!" : "Good evening!");
     try { if (!only && !localStorage.getItem("seen") && !localStorage.getItem("lang")) location.replace("/welcome"); } catch {} }, [only]);
   useEffect(() => { try { setIsland(localStorage.getItem("island") || ""); } catch {} }, []);
+  useEffect(() => { if (island && islands.length && !islands.some(x => x.name === island)) setIsland(""); }, [island, islands]);
   const pick = (v: string) => { setIsland(v); try { localStorage.setItem("island", v); } catch {} };
   useEffect(() => {
     setItems(null);
@@ -54,10 +57,8 @@ export default function Feed({ only }: { only?: string }) {
       <button key={t} aria-pressed={t === tab} onClick={() => setTab(t)}>{T(t === "all" ? "All" : t === "sell" ? "Sell/Buy" : t)}</button>)}</div>}
     <div className="findbar">
       <input type="search" dir="auto" value={search} onChange={e => setSearch(e.target.value)} placeholder={T("Search items...")} aria-label={T("Search items...")} />
-      {/* The island list sits invisibly over the pin icon, so tapping the icon opens it. */}
       <div className={island ? "pin chosen" : "pin"}>
-        <svg aria-hidden width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 100-5 2.5 2.5 0 000 5z" /></svg>
-        <Island all value={island} onChange={pick} />
+        <Island all value={island} onChange={pick} icon={<svg aria-hidden width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 100-5 2.5 2.5 0 000 5z" /></svg>} />
       </div>
     </div>
     </div>
@@ -69,7 +70,7 @@ export default function Feed({ only }: { only?: string }) {
         <b>{i.title}</b>
         {i.type === "sell" && <strong>MVR {i.price}</strong>}
         {i.type === "swap" && <small>{T("Wants")}: {i.wants}</small>}
-        <small><bdi>{i.anonymous ? T("Anonymous neighbor") : i.owner_name}</bdi> · <bdi>{T(i.island)}</bdi></small>
+        <small><bdi>{i.anonymous ? T("Anonymous neighbor") : i.owner_name}</bdi> · <bdi>{isle(i.island)}</bdi></small>
         <span className="status">{T(label(i.type, i.status))}</span>
       </div>
       {i.photos[0] ? <img className="thumb" src={i.photos[0]} alt="" /> : <Thumb category={i.category} />}

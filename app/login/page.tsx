@@ -47,7 +47,7 @@ export default function Login() {
     {uid ? <form onSubmit={save}>
       <label>{T("Display name")}<input dir="auto" required maxLength={50} value={name} onChange={e => setName(e.target.value)} /></label>
       <Island value={island} onChange={setIsland} />
-      <button>{T("Start sharing")}</button>
+      <button disabled={!island}>{T("Start sharing")}</button>
     </form> : <>
       <button onClick={google}>{T("Continue with Google")}</button>
       <form onSubmit={sendLink}>
