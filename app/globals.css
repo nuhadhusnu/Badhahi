@@ -90,3 +90,4 @@ body:not(:has(nav)){padding:0}
 .picker h2{font-size:14px;margin:14px 4px 6px;color:var(--teal)}.picker h2 small{color:#667}
 .picker .list button{display:block;width:100%;margin:4px 0;background:#fff;color:var(--ink);border:0;border-radius:12px;padding:12px 14px;text-align:start;font-weight:500}
 .picker .list button[aria-pressed=true]{background:var(--teal);color:#fff}
+.field>span{display:block;margin-bottom:4px}.field{margin:8px 0}

@@ -4,12 +4,14 @@ import { useParams } from "next/navigation";
 import { sb, me, upload, CATS } from "@/lib/sb";
 import { useT } from "@/lib/i18n";
 import Bar from "@/components/Bar";
+import Island from "@/components/Island";
 export default function Edit() {
   const T = useT();
   const { id } = useParams<{ id: string }>();
   const [l, setL] = useState<any>();
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
+  const [island, setIsland] = useState("");
   useEffect(() => { me().then(async uid => { if (!uid) return;
     setL((await sb.from("listings").select().eq("id", id).eq("owner_id", uid).maybeSingle()).data); }); }, [id]);
   if (l === undefined) return <p>{T("Loading…")}</p>;
@@ -20,8 +22,10 @@ export default function Edit() {
     const files = (f.getAll("photos") as File[]).filter(x => x.size);
     if (files.length > 4) return setErr(T("Choose up to 4 photos."));
     f.delete("photos"); setBusy(true);
+    const isle = island || l.island;
     try {
       const row: Record<string, any> = Object.fromEntries(f);
+      if (isle) row.island = isle;
       if (l.type === "give" || l.type === "ask") row.anonymous = f.has("anonymous");
       if (files.length) row.photos = await Promise.all(files.map(upload));
       const { error } = await sb.from("listings").update(row).eq("id", id).select("id").single();
@@ -35,6 +39,7 @@ export default function Edit() {
     <Bar title="Edit post" />
     {input("title", "Title", { required: true, maxLength: 100 })}
     <label>{T("Category")}<select name="category" defaultValue={l.category}>{CATS.map(c => <option key={c} value={c}>{T(c)}</option>)}</select></label>
+    <div className="field"><span>{T("Island")}</span><Island value={island || l.island || ""} onChange={setIsland} /></div>
     {l.type !== "ask" && <label>{T("Condition")}<select name="condition" defaultValue={l.condition || "Good"}>{["Like new","Good","Needs minor fix"].map(c => <option key={c} value={c}>{T(c)}</option>)}</select></label>}
     {l.type === "ask" && <label>{T("Description")}<textarea dir="auto" name="note" maxLength={1000} defaultValue={l.note || ""} /></label>}
     {l.type === "swap" && input("wants", "Looking for", { required: true, maxLength: 200 })}

@@ -2,6 +2,7 @@
 import Share from "@/components/Share";
 import Mascot from "@/components/Mascot";
 import Bar from "@/components/Bar";
+import Island from "@/components/Island";
 import { useT } from "@/lib/i18n";
 import { useEffect, useState } from "react";
 import { sb, me, upload, CATS } from "@/lib/sb";
@@ -13,11 +14,16 @@ export default function Post() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [id, setId] = useState("");
+  const [island, setIsland] = useState("");
   const [approved, setApproved] = useState(true);
-  useEffect(() => { me(); }, []);
+  // Starts on the poster's own island; they can pick another for this post.
+  useEffect(() => { me().then(async uid => { if (!uid) return;
+    const mine = (await sb.from("profiles").select("island").eq("id", uid).maybeSingle()).data?.island;
+    if (mine) setIsland(v => v || mine); }); }, []);
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault(); setErr("");
     const f = new FormData(e.currentTarget);
+    if (!island) return setErr("Choose an island.");
     const files = (f.getAll("photos") as File[]).filter(x => x.size);
     if (files.length > 4) return setErr("Choose up to 4 photos.");
     if (type !== "ask" && !files.length) return setErr("Add at least one photo.");
@@ -28,7 +34,7 @@ export default function Post() {
     ["photos", "drop", "t1", "t2"].forEach(k => f.delete(k)); setBusy(true);
     try {
       const row = Object.fromEntries([...f].filter(([, v]) => v !== ""));
-      const { data, error } = await sb.from("listings").insert({ ...row, type, anonymous: (type === "give" || type === "ask") && anon, photos: await Promise.all(files.map(upload)) }).select("id,approved").single();
+      const { data, error } = await sb.from("listings").insert({ ...row, island, type, anonymous: (type === "give" || type === "ask") && anon, photos: await Promise.all(files.map(upload)) }).select("id,approved").single();
       if (error) throw error;
       setApproved(data.approved); setId(data.id);
     } catch (x: any) { setErr(x.message); }
@@ -47,6 +53,7 @@ export default function Post() {
     <input name="photos" type="file" accept="image/*" multiple />
     <input dir="auto" name="title" maxLength={100} placeholder={T("Title")} required />
     <select name="category">{CATS.map(c => <option key={c} value={c}>{T(c)}</option>)}</select>
+    <div className="field"><span>{T("Island")}</span><Island value={island} onChange={setIsland} /></div>
     {type !== "ask" && <select name="condition"><option value="Like new">{T("Like new")}</option><option value="Good">{T("Good")}</option><option value="Needs minor fix">{T("Needs minor fix")}</option></select>}
     {type === "ask" && <><div className="chips">{["Gift Needed","Borrow","Swap Offer"].map((v, n) => <label key={v}><input type="radio" name="ask_tag" value={v} defaultChecked={!n} />{T(v)}</label>)}</div>
       <textarea dir="auto" name="note" maxLength={1000} placeholder={T("How urgent, and for how long?")} />
