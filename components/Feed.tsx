@@ -1,5 +1,6 @@
 "use client";
-import { Logo, useSettings, safeLink } from "@/lib/settings";
+import Slides from "@/components/Slides";
+import { Logo, useSettings, safeLink, lines } from "@/lib/settings";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { sb, label } from "@/lib/sb";
@@ -39,7 +40,7 @@ export default function Feed({ only }: { only?: string }) {
     <div className="head"><Logo /><div><b>{T(only ? "Requests" : "Badhahi")}</b></div><LangButton /></div>
     {!only && s.announcement_bar && <p className="notice" dir="auto">{s.announcement_bar}</p>}
     {!only && (s.home_banner_show ?? true) && <>
-      {s.home_banner_image_url && <img className="banner-img" src={s.home_banner_image_url} alt="" onError={e => e.currentTarget.remove()} />}
+      <Slides images={lines(s.home_banner_image_url)} />
       <div className="hello"><div><b dir="auto">{s.home_banner_title || T(hi)}</b><small dir="auto">{s.home_banner_subtitle || T("Let’s help each other today")}</small>
         {s.home_banner_cta_text && link && <a className="banner-cta" href={link}>{s.home_banner_cta_text}</a>}</div><Mascot /></div></>}
     {!only && <div className="tabs">{["all","give","sell","ask","swap"].map(t =>

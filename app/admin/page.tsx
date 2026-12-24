@@ -1,4 +1,5 @@
 "use client";
+import { lines } from "@/lib/settings";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { sb, me, CATS } from "@/lib/sb";
@@ -74,6 +75,24 @@ export default function Admin() {
     <input placeholder="Or paste an image URL, then Save" value={s[field] || ""} onChange={e => setS({ ...s, [field]: e.target.value })} />
     <button onClick={() => saveSettings({ [field]: null })}>{field === "logo_url" ? "Revert to default" : "Remove image"}</button>
   </div>;
+  async function addSlides(files: File[]) {
+    if (!files.length) return;
+    setMsg("Uploading…");
+    const urls: string[] = [];
+    for (const file of files) {
+      const path = `${crypto.randomUUID()}.${file.type.split("/")[1]}`;
+      const { error } = await sb.storage.from("branding").upload(path, file);
+      if (error) { setMsg(`${file.name}: ${error.message}`); break; }
+      urls.push(sb.storage.from("branding").getPublicUrl(path).data.publicUrl);
+    }
+    if (urls.length) saveSettings({ home_banner_image_url: [...lines(s.home_banner_image_url), ...urls].join("\n") });
+  }
+  const slides = () => <div className="box"><b>Home banner photos (slideshow)</b>
+    {lines(s.home_banner_image_url).map(url => <div key={url}><img className="preview" src={url} alt="" />
+      <button onClick={() => saveSettings({ home_banner_image_url: lines(s.home_banner_image_url).filter(x => x !== url).join("\n") || null })}>Remove photo</button></div>)}
+    <input type="file" multiple accept="image/png,image/jpeg,image/webp" onChange={e => { addSlides([...(e.target.files || [])]); e.target.value = ""; }} />
+    <textarea placeholder="Or paste image URLs, one per line, then Save" value={s.home_banner_image_url || ""} onChange={e => setS({ ...s, home_banner_image_url: e.target.value })} />
+  </div>;
   const select = (value: string, set: (v: string) => void, all: string, options: string[]) =>
     <select value={value} onChange={e => set(e.target.value)}><option value="">{all}</option>{options.map(o => <option key={o}>{o}</option>)}</select>;
 
@@ -127,7 +146,7 @@ export default function Admin() {
       <input placeholder="New island name" value={name} onChange={e => setName(e.target.value)} /><button>Add island</button></form>
       {islands.map(n => <div className="box" key={n}><b>{n}</b><div className="acts"><button onClick={() => renameIsland(n)}>Rename</button><button className="danger" onClick={() => removeIsland(n)}>Delete</button></div></div>)}</>}
 
-    {tab === "Branding & Home" && <>{image("logo_url", "Logo")}{image("home_banner_image_url", "Home banner image")}
+    {tab === "Branding & Home" && <>{image("logo_url", "Logo")}{slides()}
       <label><input type="checkbox" checked={s.home_banner_show ?? true} onChange={e => setS({ ...s, home_banner_show: e.target.checked })} />Show home banner</label>
       {FIELDS.map(([k, l]) => <label key={k}>{l}<input dir="auto" value={s[k] || ""} onChange={e => setS({ ...s, [k]: e.target.value })} /></label>)}
       <button onClick={() => saveSettings(s)}>Save</button></>}
