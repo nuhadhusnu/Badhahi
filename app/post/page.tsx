@@ -37,7 +37,7 @@ export default function Post() {
     <Share id={id} />
     <a href={`/listing/${id}`}>{T("View your post")}</a></>;
   if (!type) return <div className="sheet"><div className="hello"><h1>{T("What would you like to do?")}</h1><Mascot /></div>
-    {[["give","Share for free","🎁"],["sell","Sell used items","🛍️"],["ask","Looking for something?","❓"],["swap","Exchange items","🔁"]].map(([t, d, e]) =>
+    {[["give","Share for free","🎁"],["sell","Sell/Buy used items","🛍️"],["ask","Looking for something?","❓"],["swap","Exchange items","🔁"]].map(([t, d, e]) =>
       <button key={t} onClick={() => setType(t)}><i aria-hidden>{e}</i><span><b>{T(t)}</b><small>{T(d)}</small></span></button>)}
     <button className="quiet" onClick={() => history.back()}>{T("Cancel")}</button></div>;
   return <form className={anon && (type === "give" || type === "ask") ? "night" : ""} onSubmit={submit}>

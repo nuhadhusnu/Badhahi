@@ -44,7 +44,7 @@ export default function Feed({ only }: { only?: string }) {
       <div className="hello"><div><b dir="auto">{s.home_banner_title || T(hi)}</b><small dir="auto">{s.home_banner_subtitle || T("Let’s help each other today")}</small>
         {s.home_banner_cta_text && link && <a className="banner-cta" href={link}>{s.home_banner_cta_text}</a>}</div><Mascot /></div></>}
     {!only && <div className="tabs">{["all","give","sell","ask","swap"].map(t =>
-      <button key={t} aria-pressed={t === tab} onClick={() => setTab(t)}>{T(t === "all" ? "All" : t)}</button>)}</div>}
+      <button key={t} aria-pressed={t === tab} onClick={() => setTab(t)}>{T(t === "all" ? "All" : t === "sell" ? "Sell/Buy" : t)}</button>)}</div>}
     <input type="search" dir="auto" value={search} onChange={e => setSearch(e.target.value)} placeholder={T("Search items...")} aria-label={T("Search items...")} />
     <Island all value={island} onChange={pick} />
     {err && <p>Could not load listings: {err}</p>}
