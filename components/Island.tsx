@@ -22,6 +22,8 @@ export default function Island({ value, onChange, all, icon }: { value: string; 
           {all && !q && <button type="button" aria-pressed={!value} onClick={() => pick("")}>{T("All islands")}</button>}
           {groups.map(g => <section key={g.code || g.name}>
             <h2>{lang === "dv" && g.dv ? g.dv : T(g.name)}{g.code && g.code !== "Male" && lang !== "dv" && <small> {g.code}</small>}</h2>
+            {all && g.code && <button type="button" className="whole" aria-pressed={value === `atoll:${g.code}`} onClick={() => pick(`atoll:${g.code}`)}>
+              {lang === "dv" ? (g.code === "Male" ? `${g.dv}ގެ ހުރިހާ ރަށެއް` : `${g.dv} އަތޮޅުގެ ހުރިހާ ރަށެއް`) : g.code === "Male" ? `All of ${g.name}` : `All of ${g.name} atoll`}</button>}
             {g.islands.map(i => <button type="button" key={i.name} aria-pressed={i.name === value} onClick={() => pick(i.name)}>{show(i.name)}</button>)}
           </section>)}
           {!groups.length && <p>{T("No islands found")}</p>}

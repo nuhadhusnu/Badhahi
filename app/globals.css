@@ -99,3 +99,4 @@ body:not(:has(nav)){padding:0}
 .share .apps button{width:56px;height:56px;min-height:0;flex:none;margin:0;padding:0;border:0;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff}
 .share .apps button.copy{background:var(--teal)}
 .share .sharesheet p{text-align:center;margin:8px 12px 0;min-height:1.5em;overflow-wrap:anywhere}
+.picker .list button.whole{background:var(--tint);color:var(--teal);font-weight:700}.picker .list button.whole[aria-pressed=true]{background:var(--teal);color:#fff}

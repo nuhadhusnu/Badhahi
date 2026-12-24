@@ -27,21 +27,24 @@ export default function Feed({ only }: { only?: string }) {
   useEffect(() => { const h = new Date().getHours(); setHi(h < 12 ? "Good morning!" : h < 17 ? "Good afternoon!" : "Good evening!");
     try { if (!only && !localStorage.getItem("seen") && !localStorage.getItem("lang")) location.replace("/welcome"); } catch {} }, [only]);
   useEffect(() => { try { setIsland(localStorage.getItem("island") || ""); } catch {} }, []);
-  useEffect(() => { if (island && islands.length && !islands.some(x => x.name === island)) setIsland(""); }, [island, islands]);
+  useEffect(() => { if (island && islands.length && !islands.some(x => x.name === island || `atoll:${x.atoll}` === island)) setIsland(""); }, [island, islands]);
   const pick = (v: string) => { setIsland(v); try { localStorage.setItem("island", v); } catch {} };
   useEffect(() => {
     setItems(null);
+    const atoll = island.startsWith("atoll:") ? island.slice(6) : "";
+    if (atoll && !islands.length) return; // wait for the island list
     let stale = false;
     let q = sb.from("feed").select();
     if (tab !== "all") q = q.eq("type", tab);
-    if (island) q = q.eq("island", island);
+    if (atoll) q = q.in("island", islands.filter(x => x.atoll === atoll).map(x => x.name));
+    else if (island) q = q.eq("island", island);
     // Drop characters that have a meaning in the filter syntax.
     const term = search.replace(/[,()"\\%*_]/g, " ").trim();
     if (term) q = q.or(["title", "note", "category", "wants", "landmark"].map(c => `${c}.ilike.%${term}%`).join(","));
     const timer = setTimeout(() => q.order("created_at", { ascending: false }).limit(60)
       .then(({ data, error }) => { if (stale) return; setItems(data || []); setErr(error?.message || ""); }), term ? 300 : 0);
     return () => { stale = true; clearTimeout(timer); };
-  }, [tab, island, search]);
+  }, [tab, island, search, islands]);
   return <>
     {/* The header stays put; the filters dock under it once the banners have scrolled away. */}
     <div className="topbar">
