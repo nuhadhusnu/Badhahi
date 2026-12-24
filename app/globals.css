@@ -63,7 +63,7 @@ nav{inset-inline:0 auto;top:0;bottom:0;width:200px;flex-direction:column;justify
 nav a{flex-direction:row;gap:12px;font-size:15px;min-height:44px}nav span{font-size:15px}
 body:not(:has(nav)){padding:0}
 }
-.share{margin:14px 0}.share>div{display:flex;flex-wrap:wrap;gap:8px}.share button{width:auto;flex:1;min-height:44px;margin:0;padding:8px 12px;background:var(--tint);color:var(--teal);font-size:14px}.share p{overflow-wrap:anywhere}
+.share{margin:14px 0}.share button{width:auto;min-height:44px;margin:0;padding:8px 12px;background:var(--tint);color:var(--teal);font-size:14px}
 .notice{background:#fff3cd;color:#664d03;border-radius:12px;padding:8px 14px;margin:10px 0 0}.banner-img{width:100%;max-height:240px;object-fit:cover;border-radius:20px;margin-top:14px;display:block}.banner-cta{display:inline-block;margin-top:8px;background:var(--teal);color:#fff;border-radius:20px;padding:6px 16px;text-decoration:none}
 .admin .tabs{overflow-x:auto}.admin .tabs button{flex:none}.box{background:#fff;border-radius:16px;padding:12px 14px;margin:10px 0;overflow-wrap:anywhere}.box>b{display:block}.acts{display:flex;gap:8px;flex-wrap:wrap}.acts button{flex:1 1 40%;width:auto}.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}.stats .box{margin:0}.stats strong{font-size:28px;color:var(--teal)}.preview{max-width:100%;max-height:120px;border-radius:10px;display:block;margin:6px 0}
 @media (min-width:800px){main:has(.admin){max-width:900px}}
@@ -91,3 +91,11 @@ body:not(:has(nav)){padding:0}
 .picker .list button{display:block;width:100%;margin:4px 0;background:#fff;color:var(--ink);border:0;border-radius:12px;padding:12px 14px;text-align:start;font-weight:500}
 .picker .list button[aria-pressed=true]{background:var(--teal);color:#fff}
 .field>span{display:block;margin-bottom:4px}.field{margin:8px 0}
+/* Share pop-up */
+.share .share-open{display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
+.share .picker>.sharesheet{height:auto;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+.share .picker header{justify-content:space-between;align-items:center}
+.share .apps{display:flex;justify-content:center;flex-wrap:wrap;gap:14px;padding:8px 12px}
+.share .apps button{width:56px;height:56px;min-height:0;flex:none;margin:0;padding:0;border:0;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff}
+.share .apps button.copy{background:var(--teal)}
+.share .sharesheet p{text-align:center;margin:8px 12px 0;min-height:1.5em;overflow-wrap:anywhere}
