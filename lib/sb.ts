@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
-export const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL || "http://localhost:54321", process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "missing");
+// Singapore project. Both values are public (they ship to every browser); row security protects the data.
+export const sb = createClient("https://lmnlenuxmlesrqeclbgw.supabase.co", "sb_publishable_pvlMyGAxc_MezBCqnk42Bg_znarQNwZ");
 export const CATS = ["Home","Baby & Kids","Electronics","Clothes","Plants/Produce","Other"];
 export const label = (type: string, s: string) =>
   type === "ask" ? { open: "Needed", reserved: "Arranged", done: "Fulfilled" }[s]
