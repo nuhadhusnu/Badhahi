@@ -70,3 +70,4 @@ body:not(:has(nav)){padding:0}
 .slides{position:relative;margin-top:14px;border-radius:20px;overflow:hidden}.slides>div{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
 .slides>div{align-items:flex-start;overflow-y:hidden;transition:height .3s}.slides img{width:100%;height:auto;flex:none;max-height:420px;object-fit:contain;scroll-snap-align:start}
 .slides>span{position:absolute;bottom:4px;left:0;right:0;display:flex;justify-content:center}.slides button{width:24px;height:24px;min-height:0;margin:0;padding:8px;border:0;background:#fff;background-clip:content-box;opacity:.6;border-radius:50%}.slides button[aria-current=true]{opacity:1}
+.slides .slide{flex:none;width:100%;scroll-snap-align:start;background:center/cover}.slide img{display:block;-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}
