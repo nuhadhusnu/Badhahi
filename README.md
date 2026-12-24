@@ -11,6 +11,8 @@ Local: copy `env.example` to `.env.local`, then `npm install && npm run dev`.
 
 Then run `supabase/hide-unavailable.sql` once.
 
+For the admin panel, run `supabase/admin.sql` once.
+
 ## Make yourself admin
 Sign in to the app once, then run in SQL Editor:
 `insert into admins select id from auth.users where email = 'you@example.com';`

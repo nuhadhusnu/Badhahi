@@ -1,4 +1,5 @@
 "use client";
+import { Logo } from "@/lib/settings";
 import { useEffect, useState } from "react";
 import { sb } from "@/lib/sb";
 import { useT, LangButton } from "@/lib/i18n";
@@ -42,7 +43,7 @@ export default function Login() {
   }
   return <>
     <div className="head"><div /><LangButton /></div>
-    <img src="/logo.png" alt="ބަދަހި" style={{ width: "70%", display: "block", margin: "auto" }} />
+    <Logo style={{ width: "70%", display: "block", margin: "auto" }} />
     {uid ? <form onSubmit={save}>
       <label>{T("Display name")}<input dir="auto" required value={name} onChange={e => setName(e.target.value)} /></label>
       <Island value={island} onChange={setIsland} />

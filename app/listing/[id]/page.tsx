@@ -15,7 +15,7 @@ export default function Listing() {
   const [err, setErr] = useState("");
   useEffect(() => { sb.from("feed").select().eq("id", id).maybeSingle().then(async ({ data }) => {
     // Old completed posts leave the feed; their owner can still open them.
-    if (!data) { const own = await sb.from("listings").select().eq("id", id).maybeSingle(); if (own.data) data = { ...own.data, mine: true }; }
+    if (!data) { const own = await sb.from("listings").select().eq("id", id).eq("owner_id", (await sb.auth.getSession()).data.session?.user.id || "00000000-0000-0000-0000-000000000000").maybeSingle(); if (own.data) data = { ...own.data, mine: true }; }
     setL(data); if (data?.type === "sell") setText(T("Is this still available?")); }); }, [id]);
   if (l === undefined) return <p>{T("Loading…")}</p>;
   if (!l) return <p>{T("This post is closed or gone.")}</p>;

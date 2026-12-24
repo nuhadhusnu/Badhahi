@@ -1,4 +1,5 @@
 "use client";
+import { Logo, useSettings, safeLink } from "@/lib/settings";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { sb, label } from "@/lib/sb";
@@ -11,6 +12,8 @@ export default function Feed({ only }: { only?: string }) {
   const T = useT();
   const [tab, setTab] = useState(only || "all");
   const [items, setItems] = useState<any[] | null>(null);
+  const s = useSettings();
+  const link = safeLink(s.home_banner_cta_link);
   const [err, setErr] = useState("");
   const [search, setSearch] = useState("");
   const [island, setIsland] = useState("");
@@ -33,8 +36,12 @@ export default function Feed({ only }: { only?: string }) {
     return () => { stale = true; clearTimeout(timer); };
   }, [tab, island, search]);
   return <>
-    <div className="head"><img src="/logo.png" alt="ބަދަހި" /><div><b>{T(only ? "Requests" : "Badhahi")}</b></div><LangButton /></div>
-    {!only && <div className="hello"><div><b>{T(hi)}</b><small>{T("Let’s help each other today")}</small></div><Mascot /></div>}
+    <div className="head"><Logo /><div><b>{T(only ? "Requests" : "Badhahi")}</b></div><LangButton /></div>
+    {!only && s.announcement_bar && <p className="notice" dir="auto">{s.announcement_bar}</p>}
+    {!only && (s.home_banner_show ?? true) && <>
+      {s.home_banner_image_url && <img className="banner-img" src={s.home_banner_image_url} alt="" onError={e => e.currentTarget.remove()} />}
+      <div className="hello"><div><b dir="auto">{s.home_banner_title || T(hi)}</b><small dir="auto">{s.home_banner_subtitle || T("Let’s help each other today")}</small>
+        {s.home_banner_cta_text && link && <a className="banner-cta" href={link}>{s.home_banner_cta_text}</a>}</div><Mascot /></div></>}
     {!only && <div className="tabs">{["all","give","sell","ask","swap"].map(t =>
       <button key={t} aria-pressed={t === tab} onClick={() => setTab(t)}>{T(t === "all" ? "All" : t)}</button>)}</div>}
     <input type="search" dir="auto" value={search} onChange={e => setSearch(e.target.value)} placeholder={T("Search items...")} aria-label={T("Search items...")} />
