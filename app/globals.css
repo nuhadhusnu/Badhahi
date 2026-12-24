@@ -71,3 +71,6 @@ body:not(:has(nav)){padding:0}
 .slides>div{align-items:flex-start;overflow-y:hidden;transition:height .3s}.slides img{width:100%;height:auto;flex:none;max-height:420px;object-fit:contain;scroll-snap-align:start}
 .slides>span{position:absolute;bottom:4px;left:0;right:0;display:flex;justify-content:center}.slides button{width:24px;height:24px;min-height:0;margin:0;padding:8px;border:0;background:#fff;background-clip:content-box;opacity:.6;border-radius:50%}.slides button[aria-current=true]{opacity:1}
 .slides .slide{flex:none;width:100%;scroll-snap-align:start;background:center/cover}.slide img{display:block;-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}
+.findbar{display:flex;gap:8px;align-items:stretch;margin:10px 0}.findbar input{flex:1;min-width:0;margin:0}
+.pin{position:relative;flex:none;width:52px;display:flex;align-items:center;justify-content:center;background:#fff;border:1px solid var(--edge);border-radius:10px;color:var(--teal)}.pin.chosen{background:var(--teal);color:#fff}.pin:focus-within{outline:2px solid var(--teal);outline-offset:2px}
+.pin select{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;opacity:0;cursor:pointer;color:var(--ink)}

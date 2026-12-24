@@ -48,8 +48,14 @@ export default function Feed({ only }: { only?: string }) {
         {s.home_banner_cta_text && link && <a className="banner-cta" href={link}>{own("home_banner_cta_text") || s.home_banner_cta_text}</a>}</div><Mascot /></div></>}
     {!only && <div className="tabs">{["all","give","sell","ask","swap"].map(t =>
       <button key={t} aria-pressed={t === tab} onClick={() => setTab(t)}>{T(t === "all" ? "All" : t === "sell" ? "Sell/Buy" : t)}</button>)}</div>}
-    <input type="search" dir="auto" value={search} onChange={e => setSearch(e.target.value)} placeholder={T("Search items...")} aria-label={T("Search items...")} />
-    <Island all value={island} onChange={pick} />
+    <div className="findbar">
+      <input type="search" dir="auto" value={search} onChange={e => setSearch(e.target.value)} placeholder={T("Search items...")} aria-label={T("Search items...")} />
+      {/* The island list sits invisibly over the pin icon, so tapping the icon opens it. */}
+      <div className={island ? "pin chosen" : "pin"}>
+        <svg aria-hidden width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 100-5 2.5 2.5 0 000 5z" /></svg>
+        <Island all value={island} onChange={pick} />
+      </div>
+    </div>
     {err && <p>Could not load listings: {err}</p>}
     {!items ? <p>{T("Loading…")}</p> : !items.length && !err && <p>{T(search ? "No items found" : "Nothing here yet. Tap + to post the first one.")}</p>}
     <div className="feed">{items?.map(i => <Link href={`/listing/${i.id}`} key={i.id} className={`card ${i.status}`}>
