@@ -40,9 +40,16 @@ export default function Feed({ only }: { only?: string }) {
     return () => { stale = true; clearTimeout(timer); };
   }, [tab, island, search]);
   return <>
-    {/* Header, filters and search stay on screen while the page scrolls. */}
-    <div className="stuck">
+    {/* The header stays put; the filters dock under it once the banners have scrolled away. */}
+    <div className="topbar">
     <div className="head"><Logo /><div><b>{T(only ? "Requests" : "Badhahi")}</b></div><LangButton /></div>
+    </div>
+    {!only && (own("announcement_bar") || s.announcement_bar) && <p className="notice" dir="auto">{own("announcement_bar") || s.announcement_bar}</p>}
+    {!only && (s.home_banner_show ?? true) && <>
+      <Slides images={lines(s.home_banner_image_url)} />
+      <div className="hello"><div><b dir="auto">{own("home_banner_title") || T(hi)}</b><small dir="auto">{own("home_banner_subtitle") || T("Let’s help each other today")}</small>
+        {s.home_banner_cta_text && link && <a className="banner-cta" href={link}>{own("home_banner_cta_text") || s.home_banner_cta_text}</a>}</div><Mascot /></div></>}
+    <div className="filters">
     {!only && <div className="tabs">{["all","give","sell","ask","swap"].map(t =>
       <button key={t} aria-pressed={t === tab} onClick={() => setTab(t)}>{T(t === "all" ? "All" : t === "sell" ? "Sell/Buy" : t)}</button>)}</div>}
     <div className="findbar">
@@ -54,11 +61,6 @@ export default function Feed({ only }: { only?: string }) {
       </div>
     </div>
     </div>
-    {!only && (own("announcement_bar") || s.announcement_bar) && <p className="notice" dir="auto">{own("announcement_bar") || s.announcement_bar}</p>}
-    {!only && (s.home_banner_show ?? true) && <>
-      <Slides images={lines(s.home_banner_image_url)} />
-      <div className="hello"><div><b dir="auto">{own("home_banner_title") || T(hi)}</b><small dir="auto">{own("home_banner_subtitle") || T("Let’s help each other today")}</small>
-        {s.home_banner_cta_text && link && <a className="banner-cta" href={link}>{own("home_banner_cta_text") || s.home_banner_cta_text}</a>}</div><Mascot /></div></>}
     {err && <p>Could not load listings: {err}</p>}
     {!items ? <p>{T("Loading…")}</p> : !items.length && !err && <p>{T(search ? "No items found" : "Nothing here yet. Tap + to post the first one.")}</p>}
     <div className="feed">{items?.map(i => <Link href={`/listing/${i.id}`} key={i.id} className={`card ${i.status}`}>
