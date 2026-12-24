@@ -17,3 +17,4 @@ export function LangButton() {
   const { lang, toggle } = useContext(Ctx);
   return <button className="lang" onClick={toggle}>{lang === "en" ? "ދިވެހި" : "English"}</button>;
 }
+export const useLang = () => useContext(Ctx).lang;

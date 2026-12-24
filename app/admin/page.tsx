@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { sb, me, CATS } from "@/lib/sb";
 const TABS = ["Overview","Users","Posts","Reports","Islands","Branding & Home"];
 const COLS = "id,title,note,category,island,status,hidden,anonymous,photos";
-const FIELDS = [["home_banner_title","Banner title"],["home_banner_subtitle","Banner subtitle"],["home_banner_cta_text","Button text"],["home_banner_cta_link","Button link (/post or https://…)"],["announcement_bar","Announcement bar"]];
+const FIELDS = [["home_banner_title","Banner title"],["home_banner_subtitle","Banner subtitle"],["home_banner_cta_text","Button text"],["home_banner_cta_link","Button link (/post or https://…)"],["announcement_bar","Announcement bar"],["home_banner_title_dv","Banner title (Dhivehi)"],["home_banner_subtitle_dv","Banner subtitle (Dhivehi)"],["home_banner_cta_text_dv","Button text (Dhivehi)"],["announcement_bar_dv","Announcement bar (Dhivehi)"]];
 
 export default function Admin() {
   const [ok, setOk] = useState<boolean>();

@@ -4,7 +4,7 @@ import { Logo, useSettings, safeLink, lines } from "@/lib/settings";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { sb, label } from "@/lib/sb";
-import { useT, LangButton } from "@/lib/i18n";
+import { useT, useLang, LangButton } from "@/lib/i18n";
 import Island from "@/components/Island";
 import Thumb from "@/components/Thumb";
 import Mascot from "@/components/Mascot";
@@ -14,6 +14,9 @@ export default function Feed({ only }: { only?: string }) {
   const [tab, setTab] = useState(only || "all");
   const [items, setItems] = useState<any[] | null>(null);
   const s = useSettings();
+  const dv = useLang() === "dv";
+  // In Dhivehi mode use the Dhivehi field, or the main one only if it is written in Thaana.
+  const own = (key: string) => !dv ? s[key] : s[`${key}_dv`] || (/[\u0780-\u07BF]/.test(s[key] || "") ? s[key] : "");
   const link = safeLink(s.home_banner_cta_link);
   const [err, setErr] = useState("");
   const [search, setSearch] = useState("");
@@ -38,11 +41,11 @@ export default function Feed({ only }: { only?: string }) {
   }, [tab, island, search]);
   return <>
     <div className="head"><Logo /><div><b>{T(only ? "Requests" : "Badhahi")}</b></div><LangButton /></div>
-    {!only && s.announcement_bar && <p className="notice" dir="auto">{s.announcement_bar}</p>}
+    {!only && (own("announcement_bar") || s.announcement_bar) && <p className="notice" dir="auto">{own("announcement_bar") || s.announcement_bar}</p>}
     {!only && (s.home_banner_show ?? true) && <>
       <Slides images={lines(s.home_banner_image_url)} />
-      <div className="hello"><div><b dir="auto">{s.home_banner_title || T(hi)}</b><small dir="auto">{s.home_banner_subtitle || T("Let’s help each other today")}</small>
-        {s.home_banner_cta_text && link && <a className="banner-cta" href={link}>{s.home_banner_cta_text}</a>}</div><Mascot /></div></>}
+      <div className="hello"><div><b dir="auto">{own("home_banner_title") || T(hi)}</b><small dir="auto">{own("home_banner_subtitle") || T("Let’s help each other today")}</small>
+        {s.home_banner_cta_text && link && <a className="banner-cta" href={link}>{own("home_banner_cta_text") || s.home_banner_cta_text}</a>}</div><Mascot /></div></>}
     {!only && <div className="tabs">{["all","give","sell","ask","swap"].map(t =>
       <button key={t} aria-pressed={t === tab} onClick={() => setTab(t)}>{T(t === "all" ? "All" : t === "sell" ? "Sell/Buy" : t)}</button>)}</div>}
     <input type="search" dir="auto" value={search} onChange={e => setSearch(e.target.value)} placeholder={T("Search items...")} aria-label={T("Search items...")} />
