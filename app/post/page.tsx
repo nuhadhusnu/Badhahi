@@ -44,23 +44,23 @@ export default function Post() {
     <Bar title="New post" />
     <div className="tabs">{["give","swap","sell","ask"].map(t => <button type="button" key={t} aria-pressed={t === type} onClick={() => setType(t)}>{T(t)}</button>)}</div>
     <input name="photos" type="file" accept="image/*" multiple />
-    <input dir="auto" name="title" placeholder={T("Title")} required />
+    <input dir="auto" name="title" maxLength={100} placeholder={T("Title")} required />
     <select name="category">{CATS.map(c => <option key={c} value={c}>{T(c)}</option>)}</select>
     {type !== "ask" && <select name="condition"><option value="Like new">{T("Like new")}</option><option value="Good">{T("Good")}</option><option value="Needs minor fix">{T("Needs minor fix")}</option></select>}
     {type === "ask" && <><div className="chips">{["Gift Needed","Borrow","Swap Offer"].map((v, n) => <label key={v}><input type="radio" name="ask_tag" value={v} defaultChecked={!n} />{T(v)}</label>)}</div>
-      <textarea dir="auto" name="note" placeholder={T("How urgent, and for how long?")} />
+      <textarea dir="auto" name="note" maxLength={1000} placeholder={T("How urgent, and for how long?")} />
       <label>{T("Return by (if borrowing)")}<input type="date" name="return_by" /></label></>}
-    {type === "swap" && <input dir="auto" name="wants" placeholder={T("Looking for")} required />}
+    {type === "swap" && <input dir="auto" name="wants" maxLength={200} placeholder={T("Looking for")} required />}
     {type === "sell" && <input name="price" type="number" min="0" step="0.01" placeholder={T("Price (MVR)")} required />}
-    {!(type === "give" && anon) && <input dir="auto" name="landmark" placeholder={T("Pickup landmark, e.g. near the school")} />}
+    {!(type === "give" && anon) && <input dir="auto" name="landmark" maxLength={120} placeholder={T("Pickup landmark, e.g. near the school")} />}
     {(type === "give" || type === "ask") && <label><input type="checkbox" checked={anon} onChange={e => setAnon(e.target.checked)} />{T("Incognito (Heyo Hithun): hide my name")}</label>}
     {type === "give" && anon && <div className="reveal">
       <div className="chips">{["Drop-off point","Time-window pickup"].map(v => <label key={v}><input type="radio" checked={mode === v} onChange={() => setMode(v)} />{T(v)}</label>)}</div>
       {mode === "Drop-off point" ? <>
-        <input dir="auto" name="landmark" required placeholder={T("Neutral drop-off spot, e.g. café box")} />
+        <input dir="auto" name="landmark" maxLength={120} required placeholder={T("Neutral drop-off spot, e.g. café box")} />
         <label>{T("Drop-off photo (optional)")}<input name="drop" type="file" accept="image/*" /></label></>
       : <><div className="times"><label>{T("Start")}<input name="t1" type="time" defaultValue="16:00" required /></label><label>{T("End")}<input name="t2" type="time" defaultValue="17:00" required /></label></div>
-        <input dir="auto" name="landmark" required placeholder={T("Landmark")} /></>}
+        <input dir="auto" name="landmark" maxLength={120} required placeholder={T("Landmark")} /></>}
     </div>}
     <button disabled={busy}>{T(busy ? "Posting…" : "Post")}</button>
     <p>{T(err)}</p>

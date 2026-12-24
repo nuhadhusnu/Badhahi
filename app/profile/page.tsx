@@ -20,7 +20,7 @@ export default function Profile() {
     <p>{T("Completed")}: {mine.filter(m => m.status === "done").length}</p>
     <Island value={p.island} onChange={v => { setP({ ...p, island: v }); sb.from("profiles").update({ island: v }).eq("id", p.id).then(); }} />
     {admin && <Link href="/admin">Admin</Link>}
-    <input dir="auto" defaultValue={p.landmark || ""} placeholder={T("Default landmark")} onBlur={e => sb.from("profiles").update({ landmark: e.target.value }).eq("id", p.id).then()} />
+    <input dir="auto" maxLength={120} defaultValue={p.landmark || ""} placeholder={T("Default landmark")} onBlur={e => sb.from("profiles").update({ landmark: e.target.value }).eq("id", p.id).then()} />
     {mine.map(m => <Link className={`card ${m.status}`} key={m.id} href={`/listing/${m.id}`}><div><b>{m.title}</b><small>{T(label(m.type, m.status))}</small></div></Link>)}
     <button onClick={() => sb.auth.signOut().then(() => location.assign("/"))}>{T("Sign out")}</button></>;
 }

@@ -33,13 +33,13 @@ export default function Edit() {
     <label>{T(label)}<input dir="auto" name={name} defaultValue={l[name] ?? ""} {...props} /></label>;
   return <form onSubmit={save}>
     <Bar title="Edit post" />
-    {input("title", "Title", { required: true })}
+    {input("title", "Title", { required: true, maxLength: 100 })}
     <label>{T("Category")}<select name="category" defaultValue={l.category}>{CATS.map(c => <option key={c} value={c}>{T(c)}</option>)}</select></label>
     {l.type !== "ask" && <label>{T("Condition")}<select name="condition" defaultValue={l.condition || "Good"}>{["Like new","Good","Needs minor fix"].map(c => <option key={c} value={c}>{T(c)}</option>)}</select></label>}
-    {l.type === "ask" && <label>{T("Description")}<textarea dir="auto" name="note" defaultValue={l.note || ""} /></label>}
-    {l.type === "swap" && input("wants", "Looking for", { required: true })}
+    {l.type === "ask" && <label>{T("Description")}<textarea dir="auto" name="note" maxLength={1000} defaultValue={l.note || ""} /></label>}
+    {l.type === "swap" && input("wants", "Looking for", { required: true, maxLength: 200 })}
     {l.type === "sell" && input("price", "Price (MVR)", { type: "number", min: 0, step: "0.01", required: true })}
-    {input("landmark", "Landmark")}
+    {input("landmark", "Landmark", { maxLength: 120 })}
     <label>{T("Replace photos")}<input type="file" name="photos" accept="image/*" multiple /></label>
     {(l.type === "give" || l.type === "ask") && <label><input type="checkbox" name="anonymous" defaultChecked={l.anonymous} />{T("Incognito (Heyo Hithun): hide my name")}</label>}
     <button disabled={busy}>{T("Save changes")}</button>

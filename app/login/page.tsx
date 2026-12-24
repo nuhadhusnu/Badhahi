@@ -45,7 +45,7 @@ export default function Login() {
     <div className="head"><div /><LangButton /></div>
     <Logo style={{ width: "70%", display: "block", margin: "auto" }} />
     {uid ? <form onSubmit={save}>
-      <label>{T("Display name")}<input dir="auto" required value={name} onChange={e => setName(e.target.value)} /></label>
+      <label>{T("Display name")}<input dir="auto" required maxLength={50} value={name} onChange={e => setName(e.target.value)} /></label>
       <Island value={island} onChange={setIsland} />
       <button>{T("Start sharing")}</button>
     </form> : <>

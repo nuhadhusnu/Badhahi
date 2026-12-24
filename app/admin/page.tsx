@@ -122,8 +122,8 @@ export default function Admin() {
       {posts.map(p => edit?.id === p.id ? <form className="box" key={p.id} onSubmit={e => { e.preventDefault();
           run(sb.from("listings").update({ title: edit.title, note: edit.note, category: edit.category, island: edit.island || null,
             hidden: edit.state === "hidden", ...(edit.state === "hidden" ? {} : { status: edit.state }) }).eq("id", p.id).select("id").single()); setEdit(undefined); }}>
-          <input required value={edit.title} onChange={e => setEdit({ ...edit, title: e.target.value })} />
-          <textarea placeholder="Description" value={edit.note || ""} onChange={e => setEdit({ ...edit, note: e.target.value })} />
+          <input required maxLength={100} value={edit.title} onChange={e => setEdit({ ...edit, title: e.target.value })} />
+          <textarea maxLength={1000} placeholder="Description" value={edit.note || ""} onChange={e => setEdit({ ...edit, note: e.target.value })} />
           <select value={edit.category} onChange={e => setEdit({ ...edit, category: e.target.value })}>{CATS.map(c => <option key={c}>{c}</option>)}</select>
           {select(edit.island || "", v => setEdit({ ...edit, island: v }), "No island", islands)}
           <select value={edit.state} onChange={e => setEdit({ ...edit, state: e.target.value })}>{[["open","Available"],["reserved","Unavailable"],["done","Completed"],["hidden","Hidden"]].map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
@@ -143,7 +143,7 @@ export default function Admin() {
     </div>)}</>}
 
     {tab === "Islands" && <><form className="acts" onSubmit={e => { e.preventDefault(); if (name.trim()) run(sb.from("islands").insert({ name: name.trim() })); setName(""); }}>
-      <input placeholder="New island name" value={name} onChange={e => setName(e.target.value)} /><button>Add island</button></form>
+      <input maxLength={60} placeholder="New island name" value={name} onChange={e => setName(e.target.value)} /><button>Add island</button></form>
       {islands.map(n => <div className="box" key={n}><b>{n}</b><div className="acts"><button onClick={() => renameIsland(n)}>Rename</button><button className="danger" onClick={() => removeIsland(n)}>Delete</button></div></div>)}</>}
 
     {tab === "Branding & Home" && <>{image("logo_url", "Logo")}{slides()}
