@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { sb } from "@/lib/sb";
 import { useT } from "@/lib/i18n";
-export default function Owner({ id, status }: { id: string; status: string }) {
+export default function Owner({ id, status, soldOut }: { id: string; status: string; soldOut?: boolean }) {
   const T = useT();
   const [err, setErr] = useState("");
   async function setStatus(s: string) {
@@ -17,7 +17,7 @@ export default function Owner({ id, status }: { id: string; status: string }) {
   }
   return <div className="owner">
     <Link className="cta" href={`/edit/${id}`}>{T("Edit post")}</Link>
-    <button onClick={() => setStatus(status === "open" ? "reserved" : "open")}>{T(status === "open" ? "Mark unavailable" : "Mark available")}</button>
+    {!soldOut && <button onClick={() => setStatus(status === "open" ? "reserved" : "open")}>{T(status === "open" ? "Mark unavailable" : "Mark available")}</button>}
     <button className="danger" onClick={remove}>{T("Delete post")}</button>
     <p>{err}</p>
   </div>;

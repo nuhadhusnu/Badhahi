@@ -74,6 +74,7 @@ export default function Feed({ only }: { only?: string }) {
         <span className={`badge ${i.type}`}>{T({ give: "Share for free", sell: "sell", ask: "ask", swap: "swap" }[i.type as "give"])}</span>
         <b>{i.title}</b>
         {i.type === "sell" && <strong>MVR {i.price}</strong>}
+        {i.type === "sell" && i.qty > 1 && <small>{i.qty} {T("pieces left")}</small>}
         {i.type === "swap" && <small>{T("Wants")}: {i.wants}</small>}
         <small><bdi>{i.anonymous ? T("Anonymous neighbor") : i.owner_name}</bdi> · <bdi>{isle(i.island)}</bdi></small>
         <span className="status">{T(label(i.type, i.status))}</span>

@@ -20,7 +20,8 @@ export default function Cart() {
         {i.photos[0] ? <img className="thumb" src={i.photos[0]} alt="" /> : <Thumb category={i.category} />}
       </Link>
       <div className="acts">
-        {i.status === "open" && !i.mine && <button onClick={async () => setErr(await hold(i.id, T("Send a request to buy this? You pay the seller in person.")))}>{T("Buy")}</button>}
+        {i.status === "open" && !i.mine && i.qty > 1 && <Link className="cta" href={`/listing/${i.id}`}>{T("Buy")}</Link>}
+        {i.status === "open" && !i.mine && !(i.qty > 1) && <button onClick={async () => setErr(await hold(i.id, T("Send a request to buy this? You pay the seller in person.")))}>{T("Buy")}</button>}
         <button className="danger" onClick={async () => { await sb.from("cart").delete().eq("listing_id", i.id); setItems(items.filter(x => x.id !== i.id)); }}>{T("Remove")}</button>
       </div>
     </div>)}

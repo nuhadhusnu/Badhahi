@@ -20,6 +20,7 @@ export default function Listing() {
   const [err, setErr] = useState("");
   const [reqs, setReqs] = useState<any[]>([]);
   const [inCart, setInCart] = useState(false);
+  const [n, setN] = useState(1);
   useEffect(() => { sb.from("cart").select("listing_id").eq("listing_id", id).then(r => setInCart(!!r.data?.length)); }, [id]);
   // Requests on this post that you may see: all of them if it is yours, else only your own.
   useEffect(() => { sb.from("inbox").select().eq("listing_id", id).not("request", "is", null).then(r => setReqs(r.data || [])); }, [id]);
@@ -31,7 +32,10 @@ export default function Listing() {
   if (!l) return <p>{T("This post is closed or gone.")}</p>;
   const hold = { give: "Reserve", sell: "Buy" }[l.type as "give"];
   const action = { give: "Message giver", swap: "Propose a swap", sell: "Message seller", ask: "I have this / Offer help" }[l.type as "give"];
-  const reserve = async () => setErr(await holdItem(id, T(l.type === "sell" ? "Send a request to buy this? You pay the seller in person." : "Reserve this item?")));
+  const sell = l.type === "sell", count = Math.min(n, l.qty ?? 1);
+  // One open order per buyer on a post.
+  const ordered = !l.mine && reqs.some(r => r.request === "pending" || r.request === "accepted");
+  const reserve = async () => setErr(await holdItem(id, sell ? `${T("Send a request to buy this?")} ${count} × MVR ${l.price} = MVR ${Math.round(count * l.price * 100) / 100}` : T("Reserve this item?"), sell ? count : 1));
   async function addToCart() {
     if (!(await me())) return;
     const { error } = await sb.from("cart").insert({ listing_id: id });
@@ -52,13 +56,18 @@ export default function Listing() {
     <div className="photos">{l.photos.map((p: string) => <img key={p} src={p} alt={l.title} />)}</div>
     <h1>{l.title}</h1>
     <p className={l.status}><span className="status">{T(label(l.type, l.status))}</span></p>
-    {reqs.filter(r => l.mine ? r.request === "pending" || r.request === "accepted" && l.status === "reserved" : true).map(r => <Request key={r.id} t={r} contact done={() => location.reload()} />)}
+    {reqs.filter(r => l.mine ? r.request === "pending" || r.request === "accepted" && (l.type === "sell" || l.status === "reserved") : true).map(r => <Request key={r.id} t={r} contact done={() => location.reload()} />)}
     <p>{l.note}</p>
-    {[["From", l.anonymous ? T("Anonymous neighbor") : l.owner_name], ["Condition", T(l.condition || l.ask_tag)], ["Wants", l.wants], ["MVR", l.price], ["Handover", l.handover?.split(" | ").map((x: string) => T(x)).join(" · ")], ["Island", isle(l.island)], ["Pickup", l.landmark], ["Return by", l.return_by]]
+    {[["From", l.anonymous ? T("Anonymous neighbor") : l.owner_name], ["Condition", T(l.condition || l.ask_tag)], ["Wants", l.wants], ["MVR", l.price], ["Pieces left", sell && (l.qty > 1 || l.mine) ? l.qty : null], ["Handover", l.handover?.split(" | ").map((x: string) => T(x)).join(" · ")], ["Island", isle(l.island)], ["Pickup", l.landmark], ["Return by", l.return_by]]
       .map(([k, v]) => v != null && v !== "" && <div className="row" key={k}><span>{T(k)}</span><span>{v}</span></div>)}
     {l.approved === false ? <p className="notice">{T("Waiting for approval")}</p> : <Share id={id} />}
-    {l.mine && <Owner id={id} status={l.status} />}
-    {!l.mine && l.status === "open" && hold && !reqs.some(r => r.request === "declined") && <button className="hold" onClick={reserve}>{T(hold)}</button>}
+    {l.mine && <Owner id={id} status={l.status} soldOut={l.type === "sell" && l.qty === 0} />}
+    {!l.mine && l.status === "open" && hold && !ordered && !reqs.some(r => r.request === "declined") && <>
+      {sell && l.qty > 1 && <div className="stepper"><span>{T("How many?")}</span>
+        <button type="button" aria-label="Less" disabled={count <= 1} onClick={() => setN(count - 1)}>−</button>
+        <b>{count}</b>
+        <button type="button" aria-label="More" disabled={count >= l.qty} onClick={() => setN(count + 1)}>+</button></div>}
+      <button className="hold" onClick={reserve}>{T(hold)}{sell && count > 1 ? ` · MVR ${Math.round(count * l.price * 100) / 100}` : ""}</button></>}
     {!l.mine && l.type === "sell" && l.status === "open" && (inCart ? <Link className="cta second" href="/cart">{T("In your cart. View cart")}</Link>
       : <button className="second" onClick={addToCart}>{T("Add to cart")}</button>)}
     {!l.mine && l.status === "open" && <>

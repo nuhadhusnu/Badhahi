@@ -59,7 +59,8 @@ export default function Post() {
       <textarea dir="auto" name="note" maxLength={1000} placeholder={T("How urgent, and for how long?")} />
       <label>{T("Return by (if borrowing)")}<input type="date" name="return_by" /></label></>}
     {type === "swap" && <input dir="auto" name="wants" maxLength={200} placeholder={T("Looking for")} required />}
-    {type === "sell" && <input name="price" type="number" min="0" step="0.01" placeholder={T("Price (MVR)")} required />}
+    {type === "sell" && <><input name="price" type="number" min="0" step="0.01" placeholder={T("Price each (MVR)")} required />
+      <label>{T("How many do you have?")}<input name="qty" type="number" min="1" max="999" step="1" defaultValue="1" required /></label></>}
     {!(type === "give" && anon) && <input dir="auto" name="landmark" maxLength={120} placeholder={T("Pickup landmark, e.g. near the school")} />}
     {(type === "give" || type === "ask") && <label><input type="checkbox" checked={anon} onChange={e => setAnon(e.target.checked)} />{T("Incognito (Heyo Hithun): hide my name")}</label>}
     {type === "give" && anon && <div className="reveal">

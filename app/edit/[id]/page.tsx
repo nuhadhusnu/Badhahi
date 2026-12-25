@@ -43,7 +43,8 @@ export default function Edit() {
     {l.type !== "ask" && <label>{T("Condition")}<select name="condition" defaultValue={l.condition || "Good"}>{["Like new","Good","Needs minor fix"].map(c => <option key={c} value={c}>{T(c)}</option>)}</select></label>}
     {l.type === "ask" && <label>{T("Description")}<textarea dir="auto" name="note" maxLength={1000} defaultValue={l.note || ""} /></label>}
     {l.type === "swap" && input("wants", "Looking for", { required: true, maxLength: 200 })}
-    {l.type === "sell" && input("price", "Price (MVR)", { type: "number", min: 0, step: "0.01", required: true })}
+    {l.type === "sell" && input("price", "Price each (MVR)", { type: "number", min: 0, step: "0.01", required: true })}
+    {l.type === "sell" && input("qty", "Pieces left to sell", { type: "number", min: 0, max: 999, step: "1", required: true })}
     {input("landmark", "Landmark", { maxLength: 120 })}
     <label>{T("Replace photos")}<input type="file" name="photos" accept="image/*" multiple /></label>
     {(l.type === "give" || l.type === "ask") && <label><input type="checkbox" name="anonymous" defaultChecked={l.anonymous} />{T("Incognito (Heyo Hithun): hide my name")}</label>}

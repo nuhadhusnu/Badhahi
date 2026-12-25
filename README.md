@@ -16,6 +16,7 @@ Then run `supabase/banner-dhivehi.sql`, `supabase/security.sql` `supabase/roles.
 - `reserve.sql`, then deploy `functions/notify` (without JWT check) and put the notification keys in `push_keys`
 - `cart.sql`
 - `payment.sql`, then redeploy `functions/notify`
+- `stock.sql`, then redeploy `functions/notify`
 
 ## Make yourself admin
 Sign in to the app once, then run in SQL Editor:
