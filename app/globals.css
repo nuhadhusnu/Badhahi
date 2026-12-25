@@ -130,3 +130,6 @@ button.heart.on{color:#d6336c}button.heart.on svg{fill:currentColor}
 .titlerow{display:flex;align-items:center;gap:10px}.titlerow h1{flex:1;min-width:0}
 .prices{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px}.prices s{color:var(--soft);font-size:13px}
 .kind.off{background:#178a4c;color:#fff;font-size:11px;font-weight:700;border-radius:7px;padding:2px 8px;text-transform:none}
+.installrow{display:flex;align-items:center;gap:10px}.installrow img{width:44px;height:44px;border-radius:10px}.installrow span{flex:1;min-width:0}
+.installrow button{width:auto;min-height:40px;margin:0;padding:0 16px;flex:none}.installrow button.close{background:none;color:var(--soft);font-size:22px;padding:0 4px}
+.install ol{margin:10px 0 4px;padding-inline-start:20px}

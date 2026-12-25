@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://badhahi.vercel.app"), title: "Badhahi", description,
   openGraph: { type: "website", siteName: "Badhahi", title: "Badhahi", description, images: [{ url: "/og.png", width: 1200, height: 630 }] },
   twitter: { card: "summary_large_image" },
+  appleWebApp: { capable: true, title: "Badhahi", statusBarStyle: "default" },
 };
 export const viewport: Viewport = { themeColor: "#0c6b70" };
 export default function Layout({ children }: { children: React.ReactNode }) {

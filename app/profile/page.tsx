@@ -2,6 +2,7 @@
 import Mascot from "@/components/Mascot";
 import Island from "@/components/Island";
 import Logo from "@/components/Logo";
+import InstallApp from "@/components/InstallApp";
 import Notify from "@/components/Notify";
 import BankAccount from "@/components/BankAccount";
 import { turnOffPush } from "@/lib/push";
@@ -37,5 +38,6 @@ export default function Profile() {
     <input dir="auto" maxLength={120} defaultValue={p.landmark || ""} placeholder={T("Default landmark")} onBlur={e => sb.from("profiles").update({ landmark: e.target.value }).eq("id", p.id).then()} />
     <h2>{T("My posts")}</h2>
     {mine.filter(m => !m.in_store).map(m => <Link className={`card ${m.status}`} key={m.id} href={`/listing/${m.id}`}><div><b>{m.title}</b><small>{T(m.approved === false ? "Waiting for approval" : label(m.type, m.status))}</small></div></Link>)}
+    <InstallApp />
     <button onClick={async () => { await turnOffPush().catch(() => {}); await sb.auth.signOut(); location.assign("/"); }}>{T("Sign out")}</button></>;
 }

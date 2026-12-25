@@ -8,6 +8,7 @@ import { useT, useLang, LangButton } from "@/lib/i18n";
 import Island from "@/components/Island";
 import { useIslands } from "@/lib/islands";
 import Mascot from "@/components/Mascot";
+import InstallApp from "@/components/InstallApp";
 import CartLink from "@/components/CartLink";
 import PostCard from "@/components/PostCard";
 import { HeartIcon } from "@/components/Heart";
@@ -55,6 +56,7 @@ export default function Feed({ only }: { only?: string }) {
     <div className="topbar">
     <div className="head"><Logo /><div><b>{T(only ? "Requests" : "Badhahi")}</b></div><Link href="/saved" className="cartlink" aria-label={T("Saved")}><HeartIcon /></Link><CartLink /><LangButton /></div>
     </div>
+    {!only && <InstallApp banner />}
     {!only && (own("announcement_bar") || s.announcement_bar) && <p className="notice" dir="auto">{own("announcement_bar") || s.announcement_bar}</p>}
     {!only && (s.home_banner_show ?? true) && <>
       <Slides images={lines(s.home_banner_image_url)} />
