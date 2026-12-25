@@ -1,5 +1,8 @@
 "use client";
 import Logo from "@/components/Logo";
+import Heart from "@/components/Heart";
+import { useFavourites } from "@/lib/fav";
+import { off } from "@/components/PostCard";
 import Share from "@/components/Share";
 import Owner from "@/components/Owner";
 import Bar from "@/components/Bar";
@@ -22,6 +25,7 @@ export default function Listing() {
   const [reqs, setReqs] = useState<any[]>([]);
   const [inCart, setInCart] = useState(false);
   const [n, setN] = useState(1);
+  const fav = useFavourites();
   useEffect(() => { sb.from("cart").select("listing_id").eq("listing_id", id).then(r => setInCart(!!r.data?.length)); }, [id]);
   // Requests on this post that you may see: all of them if it is yours, else only your own.
   useEffect(() => { sb.from("inbox").select().eq("listing_id", id).not("request", "is", null).then(r => setReqs(r.data || [])); }, [id]);
@@ -55,11 +59,11 @@ export default function Listing() {
   return <>
     <Bar title="Listing" />
     <div className="photos">{l.photos.map((p: string) => <img key={p} src={p} alt={l.title} />)}</div>
-    <h1>{l.title}</h1>
+    <div className="titlerow"><h1>{l.title}</h1><Heart on={!!fav.ids?.includes(id)} toggle={() => fav.toggle(id)} /></div>
     <p className={l.status}><span className="status">{T(label(l.type, l.status))}</span></p>
     {reqs.filter(r => l.mine ? r.request === "pending" || r.request === "accepted" && (l.type === "sell" || l.status === "reserved") : true).map(r => <Request key={r.id} t={r} contact done={() => location.reload()} />)}
     <p>{l.note}</p>
-    {[["From", l.store_id ? <Link key="s" href={`/store/${l.store_id}`}><Logo src={l.store_logo} name={l.owner_name} size={24} />{l.owner_name} ✓</Link> : l.anonymous ? T("Anonymous neighbor") : l.owner_name], ["Condition", T(l.condition || l.ask_tag)], ["Wants", l.wants], ["MVR", l.price], ["Pieces left", sell && (l.qty > 1 || l.mine) ? l.qty : null], ["Handover", l.handover?.split(" | ").map((x: string) => T(x)).join(" · ")], ["Island", isle(l.island)], ["Pickup", l.landmark], ["Return by", l.return_by]]
+    {[["From", l.store_id ? <Link key="s" href={`/store/${l.store_id}`}><Logo src={l.store_logo} name={l.owner_name} size={24} />{l.owner_name} ✓</Link> : l.anonymous ? T("Anonymous neighbor") : l.owner_name], ["Condition", T(l.condition || l.ask_tag)], ["Wants", l.wants], ["MVR", off(l) ? <span key="p" className="prices"><strong>{l.price}</strong><s>{l.old_price}</s><span className="kind off" dir="ltr">{off(l)}% OFF</span></span> : l.price], ["Pieces left", sell && (l.qty > 1 || l.mine) ? l.qty : null], ["Handover", l.handover?.split(" | ").map((x: string) => T(x)).join(" · ")], ["Island", isle(l.island)], ["Pickup", l.landmark], ["Return by", l.return_by]]
       .map(([k, v]) => v != null && v !== "" && <div className="row" key={k}><span>{T(k)}</span><span>{v}</span></div>)}
     {l.approved === false ? <p className="notice">{T("Waiting for approval")}</p> : <Share id={id} />}
     {l.mine && <Owner id={id} status={l.status} soldOut={l.type === "sell" && l.qty === 0} />}

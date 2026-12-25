@@ -1,20 +1,22 @@
 "use client";
-import StoreLogo from "@/components/Logo";
 import Slides from "@/components/Slides";
 import { Logo, useSettings, safeLink, lines } from "@/lib/settings";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { sb, label } from "@/lib/sb";
+import { sb } from "@/lib/sb";
 import { useT, useLang, LangButton } from "@/lib/i18n";
 import Island from "@/components/Island";
-import { useIslands, useIslandName } from "@/lib/islands";
-import Thumb from "@/components/Thumb";
+import { useIslands } from "@/lib/islands";
 import Mascot from "@/components/Mascot";
 import CartLink from "@/components/CartLink";
+import PostCard from "@/components/PostCard";
+import { HeartIcon } from "@/components/Heart";
+import { useFavourites } from "@/lib/fav";
 
 export default function Feed({ only }: { only?: string }) {
   const T = useT();
-  const isle = useIslandName(), islands = useIslands();
+  const islands = useIslands();
+  const fav = useFavourites();
   const [tab, setTab] = useState(only || "all");
   const [items, setItems] = useState<any[] | null>(null);
   const s = useSettings();
@@ -51,7 +53,7 @@ export default function Feed({ only }: { only?: string }) {
   return <>
     {/* The header stays put; the filters dock under it once the banners have scrolled away. */}
     <div className="topbar">
-    <div className="head"><Logo /><div><b>{T(only ? "Requests" : "Badhahi")}</b></div><CartLink /><LangButton /></div>
+    <div className="head"><Logo /><div><b>{T(only ? "Requests" : "Badhahi")}</b></div><Link href="/saved" className="cartlink" aria-label={T("Saved")}><HeartIcon /></Link><CartLink /><LangButton /></div>
     </div>
     {!only && (own("announcement_bar") || s.announcement_bar) && <p className="notice" dir="auto">{own("announcement_bar") || s.announcement_bar}</p>}
     {!only && (s.home_banner_show ?? true) && <>
@@ -70,17 +72,6 @@ export default function Feed({ only }: { only?: string }) {
     </div>
     {err && <div className="notice" role="alert"><p>{T("Could not load posts. Check your internet and try again.")}</p><button type="button" onClick={() => setTries(n => n + 1)}>{T("Try again")}</button></div>}
     {!items ? <p>{T("Loading…")}</p> : !items.length && !err && <p>{T(search ? "No items found" : "Nothing here yet. Tap + to post the first one.")}</p>}
-    <div className="feed">{items?.map(i => <Link href={`/listing/${i.id}`} key={i.id} className={`card ${i.status}`}>
-      <div className="info">
-        <span className={`badge ${i.type}`}>{T({ give: "Share for free", sell: "sell", ask: "ask", swap: "swap" }[i.type as "give"])}</span>
-        <b>{i.title}</b>
-        {i.type === "sell" && <strong>MVR {i.price}</strong>}
-        {i.type === "sell" && i.qty > 1 && <small>{i.qty} {T("pieces left")}</small>}
-        {i.type === "swap" && <small>{T("Wants")}: {i.wants}</small>}
-        <small>{i.store_id && <StoreLogo src={i.store_logo} name={i.owner_name} size={20} />}<bdi>{i.anonymous ? T("Anonymous neighbor") : i.owner_name}</bdi> · <bdi>{isle(i.island)}</bdi></small>
-        <span className="status">{T(label(i.type, i.status))}</span>
-      </div>
-      {i.photos[0] ? <img className="thumb" src={i.photos[0]} alt="" /> : <Thumb category={i.category} />}
-    </Link>)}</div>
+    <div className="feed">{items?.map(i => <PostCard key={i.id} i={i} saved={!!fav.ids?.includes(i.id)} toggle={() => fav.toggle(i.id)} />)}</div>
   </>;
 }

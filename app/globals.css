@@ -110,3 +110,23 @@ button.second,.cta.second{background:var(--tint);color:var(--teal);font-weight:6
 .verified{display:block;margin:4px 0}
 .logo{display:inline-flex;flex:none;align-items:center;justify-content:center;border-radius:50%;object-fit:cover;background:var(--tint);color:var(--teal);font-weight:700;border:1px solid var(--edge);vertical-align:middle;margin-inline-end:6px}
 .shop{text-align:center;display:flex;flex-direction:column;align-items:center}.shop h1{margin:8px 0 0}.changelogo{color:var(--teal);text-decoration:underline;cursor:pointer;margin:4px 0 8px}
+/* Post lists: two columns, photo on top */
+.feed{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px;align-items:start;margin-top:12px}
+.feed .card{display:flex;flex-direction:column;justify-content:flex-start;gap:8px;margin:0;padding:0;background:none;box-shadow:none;border:0;border-radius:0;min-width:0}
+.feed .card .thumb{width:100%;height:auto;min-height:0;aspect-ratio:1;border-radius:14px;object-fit:cover}
+.feed .card .thumb:not(.icon){background:#fff}
+.feed .card .info{display:flex;flex-direction:column;gap:3px;padding:0 4px;overflow-wrap:anywhere}
+.feed .by{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.feed .by small{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--teal);font-weight:600}
+.by .kind{flex:none;font-size:11px;font-weight:700;border-radius:7px;padding:2px 8px;background:#178a4c;color:#fff}.by .kind.sell{background:var(--teal)}.by .kind.swap{background:#8a5a00}.by .kind.ask{background:#1d5fb8}
+.feed .card b{font-size:15px;font-weight:500;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.feed .card strong{font-size:17px;color:var(--teal)}
+@media (min-width:800px){.feed{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}}
+.by .kind{text-transform:capitalize}
+.post{position:relative;min-width:0}
+button.heart{width:40px;height:40px;min-height:40px;flex:none;margin:0;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.92);color:var(--soft);box-shadow:0 1px 6px rgba(16,56,60,.18)}
+button.heart.on{color:#d6336c}button.heart.on svg{fill:currentColor}
+.post>button.heart{position:absolute;top:8px;inset-inline-end:8px}
+.titlerow{display:flex;align-items:center;gap:10px}.titlerow h1{flex:1;min-width:0}
+.prices{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px}.prices s{color:var(--soft);font-size:13px}
+.kind.off{background:#178a4c;color:#fff;font-size:11px;font-weight:700;border-radius:7px;padding:2px 8px;text-transform:none}
