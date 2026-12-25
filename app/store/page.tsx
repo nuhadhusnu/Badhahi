@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import Bar from "@/components/Bar";
+import BankAccount from "@/components/BankAccount";
 import Logo from "@/components/Logo";
 import ProApply from "@/components/ProApply";
 import { useT } from "@/lib/i18n";
@@ -69,6 +70,7 @@ export default function MyStore() {
         <label className="changelogo">{T(s.logo ? "Change logo" : "Add logo")}<input type="file" accept="image/*" hidden onChange={e => changeLogo(e.target.files?.[0])} /></label></div>
       <textarea dir="auto" maxLength={500} defaultValue={s.about || ""} placeholder={T("What do you sell?")}
         onBlur={async e => { const { error } = await sb.rpc("update_store", { store_about: e.target.value }); setMsg(error ? error.message : "Saved"); }} />
+      <BankAccount store />
       <Link className="cta" href="/post?type=sell">{T("Add item to store")}</Link>
       <Link className="cta second" href={`/store/${s.id}`}>{T("View store page")}</Link>
       {!items.length && <p>{T("No items in your store yet.")}</p>}

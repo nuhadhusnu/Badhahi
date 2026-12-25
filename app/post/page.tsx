@@ -3,6 +3,7 @@ import Share from "@/components/Share";
 import Mascot from "@/components/Mascot";
 import Bar from "@/components/Bar";
 import Island from "@/components/Island";
+import BankAccount from "@/components/BankAccount";
 import { useT } from "@/lib/i18n";
 import { useEffect, useState } from "react";
 import { sb, me, upload, CATS } from "@/lib/sb";
@@ -18,8 +19,12 @@ export default function Post() {
   const [store, setStore] = useState("");
   const [inStore, setInStore] = useState(true);
   const [approved, setApproved] = useState(true);
+  // Which kinds of account are saved: false for personal, true for the store.
+  const [accounts, setAccounts] = useState<boolean[]>();
+  const loadAccounts = () => sb.from("pay_accounts").select("store").then(r => setAccounts((r.data || []).map(a => a.store)));
   // Starts on the poster's own island; they can pick another for this post.
   useEffect(() => { me().then(async uid => { if (!uid) return;
+    loadAccounts();
     const mine = (await sb.from("profiles").select("island").eq("id", uid).maybeSingle()).data?.island;
     if (mine) setIsland(v => v || mine);
     const s = (await sb.from("stores").select("name").eq("owner_id", uid).eq("status", "approved").maybeSingle()).data;
@@ -52,9 +57,11 @@ export default function Post() {
     {[["give","Share for free","🎁"],["sell","Sell/Buy used items","🛍️"],["ask","Looking for something?","❓"],["swap","Exchange items","🔁"]].map(([t, d, e]) =>
       <button key={t} onClick={() => setType(t)}><i aria-hidden>{e}</i><span><b>{T(t)}</b><small>{T(d)}</small></span></button>)}
     <button className="quiet" onClick={() => history.back()}>{T("Cancel")}</button></div>;
+  const needAccount = type === "sell" && !!accounts && !accounts.some(forStore => !forStore || (!!store && inStore));
   return <form className={anon && (type === "give" || type === "ask") ? "night" : ""} onSubmit={submit}>
     <Bar title="New post" />
     <div className="tabs">{["give","swap","sell","ask"].map(t => <button type="button" key={t} aria-pressed={t === type} onClick={() => setType(t)}>{T(t)}</button>)}</div>
+    {needAccount && <><p className="notice">{T("Add a bank account before you sell.")}</p><BankAccount onSaved={loadAccounts} /></>}
     {type === "sell" && store && <label><input type="checkbox" checked={inStore} onChange={e => setInStore(e.target.checked)} />{T("Post in my store")}: <bdi>{store}</bdi></label>}
     <input name="photos" type="file" accept="image/*" multiple />
     <input dir="auto" name="title" maxLength={100} placeholder={T("Title")} required />
@@ -77,7 +84,7 @@ export default function Post() {
       : <><div className="times"><label>{T("Start")}<input name="t1" type="time" defaultValue="16:00" required /></label><label>{T("End")}<input name="t2" type="time" defaultValue="17:00" required /></label></div>
         <input dir="auto" name="landmark" maxLength={120} required placeholder={T("Landmark")} /></>}
     </div>}
-    <button disabled={busy}>{T(busy ? "Posting…" : "Post")}</button>
+    <button disabled={busy || needAccount}>{T(busy ? "Posting…" : "Post")}</button>
     <p>{T(err)}</p>
   </form>;
 }
