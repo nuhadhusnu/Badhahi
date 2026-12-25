@@ -18,6 +18,7 @@ Then run `supabase/banner-dhivehi.sql`, `supabase/security.sql` `supabase/roles.
 - `payment.sql`, then redeploy `functions/notify`
 - `stock.sql`, then redeploy `functions/notify`
 - `accounts.sql`
+- `stores.sql`
 
 ## Make yourself admin
 Sign in to the app once, then run in SQL Editor:

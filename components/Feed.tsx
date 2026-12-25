@@ -1,4 +1,5 @@
 "use client";
+import StoreLogo from "@/components/Logo";
 import Slides from "@/components/Slides";
 import { Logo, useSettings, safeLink, lines } from "@/lib/settings";
 import Link from "next/link";
@@ -76,7 +77,7 @@ export default function Feed({ only }: { only?: string }) {
         {i.type === "sell" && <strong>MVR {i.price}</strong>}
         {i.type === "sell" && i.qty > 1 && <small>{i.qty} {T("pieces left")}</small>}
         {i.type === "swap" && <small>{T("Wants")}: {i.wants}</small>}
-        <small><bdi>{i.anonymous ? T("Anonymous neighbor") : i.owner_name}</bdi> · <bdi>{isle(i.island)}</bdi></small>
+        <small>{i.store_id && <StoreLogo src={i.store_logo} name={i.owner_name} size={20} />}<bdi>{i.anonymous ? T("Anonymous neighbor") : i.owner_name}</bdi> · <bdi>{isle(i.island)}</bdi></small>
         <span className="status">{T(label(i.type, i.status))}</span>
       </div>
       {i.photos[0] ? <img className="thumb" src={i.photos[0]} alt="" /> : <Thumb category={i.category} />}

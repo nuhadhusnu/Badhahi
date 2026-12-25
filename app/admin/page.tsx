@@ -1,10 +1,11 @@
 "use client";
 import { lines } from "@/lib/settings";
+import StoreAdmin from "@/components/StoreAdmin";
 import { ATOLLS, findIslands, type Isle } from "@/lib/islands";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { sb, me, CATS } from "@/lib/sb";
-const TABS = ["Overview","Approvals","Users","Posts","Reports","Islands","Branding & Home"];
+const TABS = ["Overview","Approvals","Stores","Users","Posts","Reports","Islands","Branding & Home"];
 const COLS = "id,title,note,category,island,status,hidden,anonymous,photos,approved";
 const FIELDS = [["home_banner_title","Banner title"],["home_banner_subtitle","Banner subtitle"],["home_banner_cta_text","Button text"],["home_banner_cta_link","Button link (/post or https://…)"],["announcement_bar","Announcement bar"],["home_banner_title_dv","Banner title (Dhivehi)"],["home_banner_subtitle_dv","Banner subtitle (Dhivehi)"],["home_banner_cta_text_dv","Button text (Dhivehi)"],["announcement_bar_dv","Announcement bar (Dhivehi)"]];
 
@@ -27,6 +28,8 @@ export default function Admin() {
   const [iq, setIq] = useState("");
   const [isles, setIsles] = useState<Isle[]>([]);
   const [msg, setMsg] = useState("");
+  const [applying, setApplying] = useState(0);
+  useEffect(() => { if (ok) sb.from("stores").select("id", { count: "exact", head: true }).eq("status", "pending").then(r => setApplying(r.count || 0)); }, [ok]);
 
   const load = useCallback(async () => {
     const [a, b, c, d, e, p] = await Promise.all([sb.rpc("admin_overview"), sb.rpc("admin_users"), sb.rpc("admin_report_list"),
@@ -107,7 +110,7 @@ export default function Admin() {
   if (ok === undefined) return <p>Loading…</p>;
   if (!ok) return <p>Admins only.</p>;
   return <div className="admin"><h1>Admin</h1>
-    <div className="tabs">{TABS.map(t => <button key={t} aria-pressed={t === tab} onClick={() => setTab(t)}>{t}{t === "Approvals" && pending.length > 0 && ` (${pending.length})`}</button>)}</div>
+    <div className="tabs">{TABS.map(t => <button key={t} aria-pressed={t === tab} onClick={() => setTab(t)}>{t}{t === "Approvals" && pending.length > 0 && ` (${pending.length})`}{t === "Stores" && applying > 0 && ` (${applying})`}</button>)}</div>
     <p role="status">{msg}</p>
 
     {tab === "Overview" && <><div className="stats">{Object.entries(stats).map(([k, v]) => <div className="box" key={k}><strong>{v}</strong><small>{k}</small></div>)}</div>
@@ -121,6 +124,8 @@ export default function Admin() {
       <div className="acts"><button onClick={() => run(sb.from("listings").update({ approved: true }).eq("id", p.id).select("id").single(), "Approved")}>Approve</button>
         <button className="danger" onClick={() => ask(`Reject and delete "${p.title}"?`, () => sb.from("listings").delete().eq("id", p.id))}>Reject</button></div>
     </div>)}</>}
+
+    {tab === "Stores" && <StoreAdmin onCount={setApplying} />}
 
     {tab === "Users" && <><input type="search" placeholder="Search name, contact or island" value={uq} onChange={e => setUq(e.target.value)} />
       {users.filter(u => `${u.name} ${u.contact} ${u.island}`.toLowerCase().includes(uq.toLowerCase())).map(u => <div className="box" key={u.id}>

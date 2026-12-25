@@ -15,11 +15,16 @@ export default function Post() {
   const [err, setErr] = useState("");
   const [id, setId] = useState("");
   const [island, setIsland] = useState("");
+  const [store, setStore] = useState("");
+  const [inStore, setInStore] = useState(true);
   const [approved, setApproved] = useState(true);
   // Starts on the poster's own island; they can pick another for this post.
   useEffect(() => { me().then(async uid => { if (!uid) return;
     const mine = (await sb.from("profiles").select("island").eq("id", uid).maybeSingle()).data?.island;
-    if (mine) setIsland(v => v || mine); }); }, []);
+    if (mine) setIsland(v => v || mine);
+    const s = (await sb.from("stores").select("name").eq("owner_id", uid).eq("status", "approved").maybeSingle()).data;
+    if (s) setStore(s.name);
+    if (new URLSearchParams(location.search).get("type") === "sell") setType("sell"); }); }, []);
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault(); setErr("");
     const f = new FormData(e.currentTarget);
@@ -34,7 +39,7 @@ export default function Post() {
     ["photos", "drop", "t1", "t2"].forEach(k => f.delete(k)); setBusy(true);
     try {
       const row = Object.fromEntries([...f].filter(([, v]) => v !== ""));
-      const { data, error } = await sb.from("listings").insert({ ...row, island, type, anonymous: (type === "give" || type === "ask") && anon, photos: await Promise.all(files.map(upload)) }).select("id,approved").single();
+      const { data, error } = await sb.from("listings").insert({ ...row, island, type, in_store: type === "sell" && !!store && inStore, anonymous: (type === "give" || type === "ask") && anon, photos: await Promise.all(files.map(upload)) }).select("id,approved").single();
       if (error) throw error;
       setApproved(data.approved); setId(data.id);
     } catch (x: any) { setErr(x.message); }
@@ -50,6 +55,7 @@ export default function Post() {
   return <form className={anon && (type === "give" || type === "ask") ? "night" : ""} onSubmit={submit}>
     <Bar title="New post" />
     <div className="tabs">{["give","swap","sell","ask"].map(t => <button type="button" key={t} aria-pressed={t === type} onClick={() => setType(t)}>{T(t)}</button>)}</div>
+    {type === "sell" && store && <label><input type="checkbox" checked={inStore} onChange={e => setInStore(e.target.checked)} />{T("Post in my store")}: <bdi>{store}</bdi></label>}
     <input name="photos" type="file" accept="image/*" multiple />
     <input dir="auto" name="title" maxLength={100} placeholder={T("Title")} required />
     <select name="category">{CATS.map(c => <option key={c} value={c}>{T(c)}</option>)}</select>
