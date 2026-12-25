@@ -3,7 +3,8 @@ import Share from "@/components/Share";
 import Owner from "@/components/Owner";
 import Bar from "@/components/Bar";
 import Request from "@/components/Request";
-import { turnOnPush } from "@/lib/push";
+import { hold as holdItem } from "@/lib/cart";
+import Link from "next/link";
 import { useT } from "@/lib/i18n";
 import { useIslandName } from "@/lib/islands";
 import { useEffect, useState } from "react";
@@ -18,6 +19,8 @@ export default function Listing() {
   const [anon, setAnon] = useState(false);
   const [err, setErr] = useState("");
   const [reqs, setReqs] = useState<any[]>([]);
+  const [inCart, setInCart] = useState(false);
+  useEffect(() => { sb.from("cart").select("listing_id").eq("listing_id", id).then(r => setInCart(!!r.data?.length)); }, [id]);
   // Requests on this post that you may see: all of them if it is yours, else only your own.
   useEffect(() => { sb.from("inbox").select().eq("listing_id", id).not("request", "is", null).then(r => setReqs(r.data || [])); }, [id]);
   useEffect(() => { sb.from("feed").select().eq("id", id).maybeSingle().then(async ({ data }) => {
@@ -28,14 +31,12 @@ export default function Listing() {
   if (!l) return <p>{T("This post is closed or gone.")}</p>;
   const hold = { give: "Reserve", sell: "Buy" }[l.type as "give"];
   const action = { give: "Message giver", swap: "Propose a swap", sell: "Message seller", ask: "I have this / Offer help" }[l.type as "give"];
-  async function reserve() {
+  const reserve = async () => setErr(await holdItem(id, T(l.type === "sell" ? "Send a request to buy this? You pay the seller in person." : "Reserve this item?")));
+  async function addToCart() {
     if (!(await me())) return;
-    if (!confirm(T(l.type === "sell" ? "Send a request to buy this? You pay the seller in person." : "Reserve this item?"))) return;
-    // Ask for notification permission while the tap is fresh, so the answer can reach you.
-    await turnOnPush().catch(() => false);
-    const { data, error } = await sb.rpc("reserve", { l: id });
-    if (error) return setErr(error.message);
-    location.assign(`/messages/${data}`);
+    const { error } = await sb.from("cart").insert({ listing_id: id });
+    if (error && error.code !== "23505") return setErr(error.message);
+    setInCart(true);
   }
   async function send() {
     const uid = await me(); if (!uid) return;
@@ -58,6 +59,8 @@ export default function Listing() {
     {l.approved === false ? <p className="notice">{T("Waiting for approval")}</p> : <Share id={id} />}
     {l.mine && <Owner id={id} status={l.status} />}
     {!l.mine && l.status === "open" && hold && !reqs.some(r => r.request === "declined") && <button className="hold" onClick={reserve}>{T(hold)}</button>}
+    {!l.mine && l.type === "sell" && l.status === "open" && (inCart ? <Link className="cta second" href="/cart">{T("In your cart. View cart")}</Link>
+      : <button className="second" onClick={addToCart}>{T("Add to cart")}</button>)}
     {!l.mine && l.status === "open" && <>
       <textarea dir="auto" value={text} onChange={e => setText(e.target.value)} placeholder={l.type === "swap" ? "What are you offering?" : "e.g. I can pick up after 5 PM"} />
       {l.type === "ask" && <label><input type="checkbox" checked={anon} onChange={e => setAnon(e.target.checked)} />{T("Reply anonymously")}</label>}

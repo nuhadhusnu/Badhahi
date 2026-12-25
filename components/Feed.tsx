@@ -9,6 +9,7 @@ import Island from "@/components/Island";
 import { useIslands, useIslandName } from "@/lib/islands";
 import Thumb from "@/components/Thumb";
 import Mascot from "@/components/Mascot";
+import CartLink from "@/components/CartLink";
 
 export default function Feed({ only }: { only?: string }) {
   const T = useT();
@@ -49,7 +50,7 @@ export default function Feed({ only }: { only?: string }) {
   return <>
     {/* The header stays put; the filters dock under it once the banners have scrolled away. */}
     <div className="topbar">
-    <div className="head"><Logo /><div><b>{T(only ? "Requests" : "Badhahi")}</b></div><LangButton /></div>
+    <div className="head"><Logo /><div><b>{T(only ? "Requests" : "Badhahi")}</b></div><CartLink /><LangButton /></div>
     </div>
     {!only && (own("announcement_bar") || s.announcement_bar) && <p className="notice" dir="auto">{own("announcement_bar") || s.announcement_bar}</p>}
     {!only && (s.home_banner_show ?? true) && <>
