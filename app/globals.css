@@ -100,3 +100,4 @@ body:not(:has(nav)){padding:0}
 .share .apps button.copy{background:var(--teal)}
 .share .sharesheet p{text-align:center;margin:8px 12px 0;min-height:1.5em;overflow-wrap:anywhere}
 .picker .list button.whole{background:var(--tint);color:var(--teal);font-weight:700}.picker .list button.whole[aria-pressed=true]{background:var(--teal);color:#fff}
+.hold{font-size:17px;min-height:54px}.badge{position:absolute;top:-6px;inset-inline-end:-10px;min-width:18px;height:18px;border-radius:9px;background:#d93025;color:#fff;font:700 11px/18px Figtree,sans-serif;font-style:normal;text-align:center}nav i{position:relative}.request .acts .cta{flex:1 1 40%;text-align:center}
