@@ -2,13 +2,14 @@
 import { useState } from "react";
 import { siFacebook, siInstagram, siViber, siWhatsapp } from "simple-icons";
 import { useT } from "@/lib/i18n";
-export default function Share({ id, title }: { id: string; title?: string }) {
+export default function Share({ id }: { id: string }) {
   const T = useT();
   const [msg, setMsg] = useState("");
   const [show, setShow] = useState(false);
   const link = () => `${location.origin}/listing/${id}`;
   const open = (url: string) => window.open(url, "_blank", "noopener");
-  const text = () => encodeURIComponent(`${title ? title + " - " : ""}Badhahi ${link()}`);
+  // Only the link: the preview card already shows the post title and photo.
+  const text = () => encodeURIComponent(link());
   async function copy() {
     try { await navigator.clipboard.writeText(link()); setMsg(T("Link copied")); return true; }
     catch { setMsg(link()); return false; }
