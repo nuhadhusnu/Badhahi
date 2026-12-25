@@ -19,7 +19,7 @@ export default function StoreAdmin({ onCount }: { onCount: (n: number) => void }
   }
   async function review(s: any, ok: boolean) {
     let why: string | null = null;
-    if (ok) { if (!confirm(`Approve "${s.name}"? The seller becomes Pro.`)) return; }
+    if (ok) { if (!confirm(`Approve the store "${s.name}"?`)) return; }
     else { why = prompt(`Why is "${s.name}" ${s.status === "approved" ? "being closed" : "not approved"}? The seller will see this.`); if (why === null) return; }
     const { error } = await sb.rpc("review_store", { store: s.id, ok, why: why?.slice(0, 300) });
     setMsg(error ? error.message : "Done"); load();

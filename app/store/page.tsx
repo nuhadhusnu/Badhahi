@@ -3,17 +3,21 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import Bar from "@/components/Bar";
 import Logo from "@/components/Logo";
+import ProApply from "@/components/ProApply";
 import { useT } from "@/lib/i18n";
-import { sb, me, shrink, upload, label } from "@/lib/sb";
+import { sb, me, upload, sendDoc, label } from "@/lib/sb";
 // My store: apply, wait for approval, then manage the store apart from the personal profile.
 export default function MyStore() {
   const T = useT();
   const [s, setS] = useState<any>();
+  const [pro, setPro] = useState(false);
   const [items, setItems] = useState<any[]>([]);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
   const load = useCallback(async () => {
     const id = await me(); if (!id) return;
+    const [a, b] = await Promise.all([sb.rpc("is_pro"), sb.rpc("is_admin")]);
+    setPro(!!a.data || !!b.data);
     setS((await sb.from("stores").select().eq("owner_id", id).maybeSingle()).data);
     setItems((await sb.from("listings").select().eq("owner_id", id).eq("in_store", true).order("created_at", { ascending: false })).data || []);
   }, []);
@@ -34,16 +38,8 @@ export default function MyStore() {
     const uid = await me(); if (!uid) return;
     setBusy(true);
     try {
-      // Photos are resized (which also removes location data); PDFs are sent as they are.
-      const send = async (file: File) => {
-        const pdf = file.type === "application/pdf";
-        const path = `${uid}/${crypto.randomUUID()}.${pdf ? "pdf" : "jpg"}`;
-        const { error } = await sb.storage.from("docs").upload(path, pdf ? file : await shrink(file));
-        if (error) throw error;
-        return path;
-      };
       const { error } = await sb.rpc("apply_store", { store_name: f.get("name"), store_about: f.get("about"),
-        id_file: await send(f.get("id") as File), reg_file: await send(f.get("reg") as File) });
+        id_file: await sendDoc(uid, f.get("id") as File), reg_file: await sendDoc(uid, f.get("reg") as File) });
       if (error) throw error;
       // The logo is optional, and can be added later if this fails.
       await saveLogo(f.get("logo") as File).catch(() => {});
@@ -51,6 +47,10 @@ export default function MyStore() {
     } catch (x: any) { setMsg(x.message); }
     setBusy(false);
   }
+  // Not Pro yet: that is the first step, before any store.
+  if (!pro && s?.status !== "approved") return <><Bar title="Upgrade to Pro" />
+    {s?.status === "rejected" && <p className="notice">{T(s.reason || "")}</p>}
+    <ProApply /></>;
   return <><Bar title="My store" />
     {(!s || s.status === "rejected") && <form onSubmit={apply}>
       {s?.status === "rejected" && <p className="notice">{T("Your application was not approved.")} {s.reason}</p>}

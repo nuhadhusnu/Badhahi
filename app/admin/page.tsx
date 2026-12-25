@@ -1,5 +1,6 @@
 "use client";
 import { lines } from "@/lib/settings";
+import ProAdmin from "@/components/ProAdmin";
 import StoreAdmin from "@/components/StoreAdmin";
 import { ATOLLS, findIslands, type Isle } from "@/lib/islands";
 import Link from "next/link";
@@ -29,6 +30,8 @@ export default function Admin() {
   const [isles, setIsles] = useState<Isle[]>([]);
   const [msg, setMsg] = useState("");
   const [applying, setApplying] = useState(0);
+  const [wanting, setWanting] = useState(0);
+  useEffect(() => { if (ok) sb.from("pro_requests").select("user_id", { count: "exact", head: true }).eq("status", "pending").then(r => setWanting(r.count || 0)); }, [ok, users]);
   useEffect(() => { if (ok) sb.from("stores").select("id", { count: "exact", head: true }).eq("status", "pending").then(r => setApplying(r.count || 0)); }, [ok]);
 
   const load = useCallback(async () => {
@@ -110,7 +113,7 @@ export default function Admin() {
   if (ok === undefined) return <p>Loading…</p>;
   if (!ok) return <p>Admins only.</p>;
   return <div className="admin"><h1>Admin</h1>
-    <div className="tabs">{TABS.map(t => <button key={t} aria-pressed={t === tab} onClick={() => setTab(t)}>{t}{t === "Approvals" && pending.length > 0 && ` (${pending.length})`}{t === "Stores" && applying > 0 && ` (${applying})`}</button>)}</div>
+    <div className="tabs">{TABS.map(t => <button key={t} aria-pressed={t === tab} onClick={() => setTab(t)}>{t}{t === "Approvals" && pending.length > 0 && ` (${pending.length})`}{t === "Stores" && applying > 0 && ` (${applying})`}{t === "Users" && wanting > 0 && ` (${wanting})`}</button>)}</div>
     <p role="status">{msg}</p>
 
     {tab === "Overview" && <><div className="stats">{Object.entries(stats).map(([k, v]) => <div className="box" key={k}><strong>{v}</strong><small>{k}</small></div>)}</div>
@@ -127,11 +130,11 @@ export default function Admin() {
 
     {tab === "Stores" && <StoreAdmin onCount={setApplying} />}
 
-    {tab === "Users" && <><input type="search" placeholder="Search name, contact or island" value={uq} onChange={e => setUq(e.target.value)} />
+    {tab === "Users" && <><ProAdmin users={users} onDone={load} /><input type="search" placeholder="Search name, contact or island" value={uq} onChange={e => setUq(e.target.value)} />
       {users.filter(u => `${u.name} ${u.contact} ${u.island}`.toLowerCase().includes(uq.toLowerCase())).map(u => <div className="box" key={u.id}>
         <b>{u.name}</b><small>{u.contact} · {u.island || "No island"} · Joined {new Date(u.joined).toLocaleDateString()} · {u.posts} posts · {u.blocked ? "Blocked" : "Active"} · {u.owner ? "Owner" : u.admin ? "Admin" : u.pro ? "Pro" : "Normal"}</small>
         <div className="acts"><button onClick={() => { setF({ q: "", status: "", island: "", category: "", owner: u.id }); setTab("Posts"); }}>Posts</button>
-          {!u.admin && <button onClick={() => ask(u.pro ? `Make ${u.name} a normal user?` : `Make ${u.name} a Pro user? Their posts will skip approval.`, () => u.pro ? sb.from("pro_users").delete().eq("user_id", u.id) : sb.from("pro_users").insert({ user_id: u.id }))}>{u.pro ? "Remove Pro" : "Make Pro"}</button>}
+          {!u.admin && <button onClick={() => ask(u.pro ? `Make ${u.name} a normal user? Any store they have will close.` : `Make ${u.name} a Pro user? Their posts will skip approval.`, () => u.pro ? sb.from("pro_users").delete().eq("user_id", u.id) : sb.from("pro_users").insert({ user_id: u.id }))}>{u.pro ? "Remove Pro" : "Make Pro"}</button>}
           {u.id !== uid && !u.owner && <>
             {(!u.admin || u.blocked) && <button onClick={() => ask(`${u.blocked ? "Unblock" : "Block"} ${u.name}?`, () => u.blocked ? sb.from("blocked").delete().eq("user_id", u.id) : sb.from("blocked").insert({ user_id: u.id }))}>{u.blocked ? "Unblock" : "Block"}</button>}
             {users.find(x => x.id === uid)?.owner && <button onClick={() => ask(`${u.admin ? "Remove admin from" : "Make admin:"} ${u.name}?`, () => u.admin ? sb.from("admins").delete().eq("user_id", u.id) : sb.from("admins").insert({ user_id: u.id }))}>{u.admin ? "Remove admin" : "Make admin"}</button>}</>}</div>

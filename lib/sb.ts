@@ -31,3 +31,11 @@ export async function upload(file: File) {
   if (error) throw error;
   return sb.storage.from("photos").getPublicUrl(path).data.publicUrl;
 }
+// Private documents. Photos are resized (which also removes location data); PDFs are sent as they are.
+export async function sendDoc(uid: string, file: File) {
+  const pdf = file.type === "application/pdf";
+  const path = `${uid}/${crypto.randomUUID()}.${pdf ? "pdf" : "jpg"}`;
+  const { error } = await sb.storage.from("docs").upload(path, pdf ? file : await shrink(file));
+  if (error) throw error;
+  return path;
+}
