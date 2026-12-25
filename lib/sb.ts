@@ -13,13 +13,17 @@ export async function me() {
   return data.user.id;
 }
 // Redrawing on a canvas strips GPS and camera metadata, which protects anonymous givers.
-export async function upload(file: File) {
+export async function shrink(file: File) {
   const img = await createImageBitmap(file);
   const k = Math.min(1, 1400 / Math.max(img.width, img.height));
   const c = document.createElement("canvas");
   c.width = img.width * k; c.height = img.height * k;
   c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
   const blob = await new Promise<Blob>(r => c.toBlob(b => r(b!), "image/jpeg", 0.8));
+  return blob;
+}
+export async function upload(file: File) {
+  const blob = await shrink(file);
   const path = `${crypto.randomUUID()}.jpg`;
   const { error } = await sb.storage.from("photos").upload(path, blob);
   if (error) throw error;

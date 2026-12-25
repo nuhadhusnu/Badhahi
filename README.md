@@ -15,6 +15,7 @@ For the admin panel, run `supabase/admin.sql` once.
 Then run `supabase/banner-dhivehi.sql`, `supabase/security.sql` `supabase/roles.sql` `supabase/islands.sql` and `supabase/post-island.sql` once.
 - `reserve.sql`, then deploy `functions/notify` (without JWT check) and put the notification keys in `push_keys`
 - `cart.sql`
+- `payment.sql`, then redeploy `functions/notify`
 
 ## Make yourself admin
 Sign in to the app once, then run in SQL Editor:
