@@ -12,13 +12,13 @@ Deno.serve(async req => {
   const { data: t } = await db.from("threads").select("requester_id, qty, listings(owner_id, title, type)").eq("id", thread).single();
   if (!t) return new Response("gone");
   const l = t.listings as unknown as { owner_id: string; title: string; type: string };
-  const toOwner = request === "pending" || request === "slip";
+  const toOwner = request === "pending" || request === "slip" || request === "completed";
   // Either side can cancel, so both are told.
   const who = request === "cancelled" ? [l.owner_id, t.requester_id] : [toOwner ? l.owner_id : t.requester_id];
   const body = {
     pending: l.type === "sell" ? "Someone wants to buy" : "Someone reserved",
     cancelled: "Order cancelled:", accepted: "Your request was accepted:", declined: "Your request was declined:",
-    slip: "Transfer slip sent for", paid: "The seller received your payment for",
+    delivered: "Delivered. Tap Received to finish:", completed: "The buyer received", slip: "Transfer slip sent for", paid: "The seller received your payment for",
   }[request as "pending"];
   if (!body) return new Response("skip");
   const { data: subs } = await db.from("push_subs").select().in("user_id", who);
