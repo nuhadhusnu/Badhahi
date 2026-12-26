@@ -46,7 +46,7 @@ export default function Notices() {
       {kind === "event" && <label>{T("Event date")}<input type="date" name="event_date" required /></label>}
       <input name="phone" type="tel" dir="ltr" maxLength={20} required={kind === "blood"} placeholder={T(kind === "blood" ? "Phone number" : "Phone number (optional)")} />
       <small>{T("Signed-in people can see this phone number.")}</small>
-      <small>{T("It goes live at once and everyone is notified.")}</small>
+      <small>{T(kind === "blood" ? "It goes live at once and everyone is notified." : "It goes live at once.")}</small>
       <button>{T("Post notice")}</button>
       <button type="button" className="second" onClick={() => setAdding(false)}>{T("Cancel")}</button>
       <p>{T(err)}</p>
