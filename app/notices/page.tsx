@@ -2,12 +2,13 @@
 import Bar from "@/components/Bar";
 import Island from "@/components/Island";
 import { useT } from "@/lib/i18n";
-import { useIslandName } from "@/lib/islands";
+import { useIslandName, useIslands } from "@/lib/islands";
 import { useCallback, useEffect, useState } from "react";
 import { sb, me } from "@/lib/sb";
-const KINDS = { lost: "Lost", found: "Found", blood: "Blood needed", event: "Event" } as const;
+const KINDS = { blood: "Blood needed", lost: "Lost", found: "Found", event: "Event" } as const;
 export default function Notices() {
-  const T = useT(), isle = useIslandName();
+  const T = useT(), isle = useIslandName(), islands = useIslands();
+  const [picked, setPicked] = useState("");   // the island or atoll chosen on Home
   const [list, setList] = useState<any[]>();
   const [tab, setTab] = useState("all");
   const [adding, setAdding] = useState(false);
@@ -17,13 +18,17 @@ export default function Notices() {
   const [err, setErr] = useState("");
   const load = useCallback(async () => {
     const r = await sb.from("notice_feed").select().order("created_at", { ascending: false }).limit(100);
-    // Blood requests come first.
-    setList((r.data || []).sort((a, b) => +(b.kind === "blood") - +(a.kind === "blood")));
+    setList(r.data || []);
   }, []);
+  useEffect(() => { try { setPicked(localStorage.getItem("island") || ""); } catch {}
+    if (new URLSearchParams(location.search).get("kind") === "blood") setTab("blood"); }, []);
   useEffect(() => { me().then(async id => { if (!id) return;
     sb.rpc("is_admin").then(r => setAdmin(!!r.data));
     setIsland((await sb.from("profiles").select("island").eq("id", id).maybeSingle()).data?.island || "");
     load(); }); }, [load]);
+  // The island chosen on Home comes on top, then blood requests, then the newest.
+  const near = (n: any) => picked.startsWith("atoll:") ? islands.some(x => x.name === n.island && x.atoll === picked.slice(6)) : !!picked && n.island === picked;
+  const shown = list?.filter(n => tab === "all" || n.kind === tab).sort((a, b) => +near(b) - +near(a) || +(b.kind === "blood") - +(a.kind === "blood"));
   async function add(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault(); setErr("");
     if (!island) return setErr("Choose an island.");
@@ -46,8 +51,8 @@ export default function Notices() {
       <p>{T(err)}</p>
     </form>}
     <div className="tabs kinds">{["all", ...Object.keys(KINDS)].map(k => <button type="button" key={k} aria-pressed={k === tab} onClick={() => setTab(k)}>{T(k === "all" ? "All" : KINDS[k as "lost"])}</button>)}</div>
-    {list && !list.filter(n => tab === "all" || n.kind === tab).length && <p>{T("No notices yet.")}</p>}
-    {list?.filter(n => tab === "all" || n.kind === tab).map(n => <div className="box notice-card" key={n.id}>
+    {shown && !shown.length && <p>{T("No notices yet.")}</p>}
+    {shown?.map(n => <div className="box notice-card" key={n.id}>
       <span className={`kind ${n.kind}`}>{T(KINDS[n.kind as "lost"])}</span>
       <b dir="auto">{n.title}</b>
       {n.body && <p dir="auto">{n.body}</p>}
