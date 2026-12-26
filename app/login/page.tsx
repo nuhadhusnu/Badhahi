@@ -2,16 +2,18 @@
 import { Logo } from "@/lib/settings";
 import { useEffect, useState } from "react";
 import { sb } from "@/lib/sb";
-import { useT, LangButton } from "@/lib/i18n";
+import { useT, useLang, LangButton } from "@/lib/i18n";
 import Island from "@/components/Island";
+import Link from "next/link";
 export default function Login() {
-  const T = useT();
+  const T = useT(), lang = useLang();
   const [uid, setUid] = useState("");
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
   const [island, setIsland] = useState("");
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
+  const [agreed, setAgreed] = useState(false);
   useEffect(() => {
     const err = new URLSearchParams(location.hash.slice(1)).get("error_description");
     if (err) setMsg(err);
@@ -47,7 +49,9 @@ export default function Login() {
     {uid ? <form onSubmit={save}>
       <label>{T("Display name")}<input dir="auto" required maxLength={50} value={name} onChange={e => setName(e.target.value)} /></label>
       <Island value={island} onChange={setIsland} />
-      <button disabled={!island}>{T("Start sharing")}</button>
+      <label className="agree"><input type="checkbox" checked={agreed} onChange={e => setAgreed(e.target.checked)} />
+        <span>{T("I agree to the")} <Link href="/rules">{T("Community rules")}</Link> {T("and")} <Link href="/privacy">{T("Privacy policy")}</Link>{lang === "dv" ? "އަށް އަހަރެން އެއްބަސްވަމެވެ." : ""}</span></label>
+      <button disabled={!island || !agreed}>{T("Start sharing")}</button>
     </form> : <>
       <button onClick={google}>{T("Continue with Google")}</button>
       <form onSubmit={sendLink}>

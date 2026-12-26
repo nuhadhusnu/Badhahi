@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { useT } from "@/lib/i18n";
 import { sb, me, sendDoc } from "@/lib/sb";
 // A normal user asks to become Pro. An admin decides.
@@ -33,7 +34,9 @@ export default function ProApply() {
     <p>{T("Pro users' posts go live without approval, and they can apply for a store.")}</p>
     <textarea name="note" dir="auto" required minLength={10} maxLength={500} defaultValue={r?.note || ""} placeholder={T("Tell us what you sell or share")} />
     <label className="upload">{T("ID card copy (photo or PDF)")}<input name="id" type="file" accept="image/*,application/pdf" required /></label>
-    <label><input type="checkbox" required />{T("This ID is mine. Only Badhahi admins can see it.")}</label>
+    <label className="agree"><input type="checkbox" required /><span>{T("This ID is mine. Only Badhahi admins can see it.")}</span></label>
+    <p className="notice">{T("Pro users have more freedom. If you break the community rules, you will be blocked without any notice.")} <Link href="/rules">{T("Community rules")}</Link></p>
+    <label className="agree"><input type="checkbox" required /><span>{T("I understand and agree.")}</span></label>
     <button disabled={busy}>{T(busy ? "Uploading…" : "Apply for Pro")}</button>
     <p>{T(msg)}</p>
   </form>;
