@@ -135,3 +135,23 @@ button.heart.on{color:#d6336c}button.heart.on svg{fill:currentColor}
 .install ol{margin:10px 0 4px;padding-inline-start:20px}
 /* Home filters fill the row, level with the search bar below */
 .filters .tabs{gap:6px}.filters .tabs button{flex:1 1 auto;width:auto;min-width:0;margin:0;padding-inline:8px;white-space:nowrap}
+/* Small icon actions at the bottom of a post */
+.actionbar{display:flex;justify-content:center;gap:4px;margin:8px 0 0}
+.actionbar>*{flex:1 1 0;min-width:0;max-width:76px}
+.actionbar .act,.actionbar .share button.act{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;width:100%;min-height:0;margin:0;padding:2px 0;border:0;border-radius:12px;background:none;color:var(--ink);font-size:11px;font-weight:600;line-height:1.25;text-align:center;text-decoration:none;overflow-wrap:anywhere}
+.actionbar .act i{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:var(--tint);color:var(--teal);font-style:normal}
+.actionbar .act.main i,.actionbar .act.on i{background:var(--teal);color:#fff}
+.actionbar .act.danger i{background:#fdeceb;color:#b42318}
+.actionbar .share{display:block;margin:0}
+.postbar{margin-top:14px;padding:12px 4px;background:#fff;border-radius:18px}
+.total{text-align:end;margin:0;font-weight:700}
+.compose{margin-top:10px}
+/* Order box on a post: one slim line, small icons at the end */
+.box.request.slim{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:6px 12px}
+.slim>b{flex:1 1 120px;min-width:0;font-size:13px}
+.slim .actionbar{margin:0;margin-inline-start:auto;gap:6px}
+.slim .actionbar>*{flex:0 0 auto;min-width:44px;max-width:64px}
+.slim .actionbar .act{gap:1px;font-size:10px}
+.slim .actionbar .act i{width:30px;height:30px}
+.slim .actionbar .act svg{width:16px;height:16px}
+.slim>p{flex-basis:100%;margin:0}

@@ -1,8 +1,9 @@
 "use client";
 import { useState } from "react";
 import { siFacebook, siInstagram, siViber, siWhatsapp } from "simple-icons";
+import Act from "@/components/Act";
 import { useT } from "@/lib/i18n";
-export default function Share({ id }: { id: string }) {
+export default function Share({ id, small }: { id: string; small?: boolean }) {
   const T = useT();
   const [msg, setMsg] = useState("");
   const [show, setShow] = useState(false);
@@ -24,9 +25,10 @@ export default function Share({ id }: { id: string }) {
     ["Viber", siViber, () => { location.href = `viber://forward?text=${text()}`; }],
   ] as const;
   return <div className="share">
-    <button type="button" className="share-open" aria-haspopup="dialog" onClick={() => { setMsg(""); setShow(true); }}>
-      {line("M18 8a3 3 0 100-6 3 3 0 000 6zM6 15a3 3 0 100-6 3 3 0 000 6zM18 22a3 3 0 100-6 3 3 0 000 6zM8.6 13.5l6.8 4M15.4 6.5l-6.8 4")}<span>{T("Share")}</span>
-    </button>
+    {small ? <Act icon="share" label={T("Share")} aria-haspopup="dialog" onClick={() => { setMsg(""); setShow(true); }} />
+      : <button type="button" className="share-open" aria-haspopup="dialog" onClick={() => { setMsg(""); setShow(true); }}>
+        {line("M18 8a3 3 0 100-6 3 3 0 000 6zM6 15a3 3 0 100-6 3 3 0 000 6zM18 22a3 3 0 100-6 3 3 0 000 6zM8.6 13.5l6.8 4M15.4 6.5l-6.8 4")}<span>{T("Share")}</span>
+      </button>}
     {show && <div className="picker" role="dialog" aria-modal="true" aria-label={T("Share")} onClick={e => e.target === e.currentTarget && setShow(false)} onKeyDown={e => e.key === "Escape" && setShow(false)}>
       <div className="sharesheet">
         <header><b>{T("Share")}</b><button type="button" autoFocus aria-label={T("Cancel")} onClick={() => setShow(false)}>✕</button></header>

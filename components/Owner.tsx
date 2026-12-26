@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Act from "@/components/Act";
 import { useState } from "react";
 import { sb } from "@/lib/sb";
 import { useT } from "@/lib/i18n";
@@ -15,10 +15,10 @@ export default function Owner({ id, status, soldOut }: { id: string; status: str
     const { error } = await sb.from("listings").delete().eq("id", id).select("id").single();
     if (error) setErr(error.message); else location.assign("/profile");
   }
-  return <div className="owner">
-    <Link className="cta" href={`/edit/${id}`}>{T("Edit post")}</Link>
-    {!soldOut && <button onClick={() => setStatus(status === "open" ? "reserved" : "open")}>{T(status === "open" ? "Mark unavailable" : "Mark available")}</button>}
-    <button className="danger" onClick={remove}>{T("Delete post")}</button>
-    <p>{err}</p>
-  </div>;
+  return <>
+    <Act icon="edit" label={T("Edit")} href={`/edit/${id}`} />
+    {!soldOut && <Act icon={status === "open" ? "hide" : "show"} label={T(status === "open" ? "Unavailable" : "Available")} onClick={() => setStatus(status === "open" ? "reserved" : "open")} />}
+    <Act icon="delete" label={T("Delete")} kind="danger" onClick={remove} />
+    {err && <p>{T(err)}</p>}
+  </>;
 }
