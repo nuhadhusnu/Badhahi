@@ -176,3 +176,4 @@ fieldset.alt legend{font-size:13px;color:var(--soft);padding:0 4px}
 .prayers li.next{background:var(--teal);color:#fff}
 .rules h2{margin:0 0 4px;font-size:17px}.rules ul{margin:0;padding-inline-start:20px}.rules li{margin:4px 0}
 .agree{display:flex;align-items:flex-start;gap:4px;margin:10px 0}.agree input{flex:none;margin-top:2px}.agree span{flex:1}.agree a{text-decoration:underline;color:var(--teal);font-weight:600}
+.twostep h2{margin:0 0 6px;font-size:18px}.twostep code{display:block;overflow-wrap:anywhere;background:var(--tint);border-radius:10px;padding:10px;font-size:15px}.twostep img{display:block;width:200px;max-width:100%;margin:8px auto;background:#fff}.twostep summary{min-height:44px;padding-top:10px}.twostep input{text-align:center;font-size:22px;letter-spacing:6px}

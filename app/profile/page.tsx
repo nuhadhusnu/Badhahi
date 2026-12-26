@@ -21,7 +21,7 @@ export default function Profile() {
   const [store, setStore] = useState<any>();
   const [request, setRequest] = useState("");
   useEffect(() => { me().then(async id => { if (!id) return;
-    sb.rpc("is_admin").then(r => setAdmin(!!r.data));
+    sb.rpc("is_admin_member").then(r => setAdmin(!!r.data));
     sb.rpc("is_pro").then(r => setPro(!!r.data));
     sb.from("pro_requests").select("status").eq("user_id", id).maybeSingle().then(r => setRequest(r.data?.status || ""));
     sb.from("stores").select("name, status, logo").eq("owner_id", id).maybeSingle().then(r => setStore(r.data));

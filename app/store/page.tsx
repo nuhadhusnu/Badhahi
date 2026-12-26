@@ -18,7 +18,7 @@ export default function MyStore() {
   const [msg, setMsg] = useState("");
   const load = useCallback(async () => {
     const id = await me(); if (!id) return;
-    const [a, b] = await Promise.all([sb.rpc("is_pro"), sb.rpc("is_admin")]);
+    const [a, b] = await Promise.all([sb.rpc("is_pro"), sb.rpc("is_admin_member")]);
     setPro(!!a.data || !!b.data);
     setS((await sb.from("stores").select().eq("owner_id", id).maybeSingle()).data);
     setItems((await sb.from("listings").select().eq("owner_id", id).eq("in_store", true).order("created_at", { ascending: false })).data || []);

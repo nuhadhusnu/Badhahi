@@ -2,6 +2,7 @@
 import { lines } from "@/lib/settings";
 import ProAdmin from "@/components/ProAdmin";
 import StoreAdmin from "@/components/StoreAdmin";
+import TwoStep from "@/components/TwoStep";
 import { ATOLLS, findIslands, type Isle } from "@/lib/islands";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
@@ -12,6 +13,9 @@ const FIELDS = [["home_banner_title","Banner title"],["home_banner_subtitle","Ba
 
 export default function Admin() {
   const [ok, setOk] = useState<boolean>();
+  // "setup": no authenticator yet. "code": has one, not entered in this session.
+  const [step, setStep] = useState<"setup" | "code" | "done">();
+  const [backup, setBackup] = useState(false);
   const [tab, setTab] = useState("Overview");
   const [uid, setUid] = useState("");
   const [stats, setStats] = useState<Record<string, number>>({});
@@ -58,7 +62,18 @@ export default function Admin() {
     const r = await q.order("created_at", { ascending: false }).limit(100);
     setPosts(r.data || []);
   }, [f]);
-  useEffect(() => { me().then(async id => { if (!id) return; setUid(id); const r = await sb.rpc("is_admin"); setOk(!!r.data); if (r.data) load(); }); }, [load]);
+  const enter = useCallback(async () => {
+    const id = await me(); if (!id) return;
+    setUid(id);
+    if (!(await sb.rpc("is_admin_member")).data) return setOk(false);
+    const { data, error } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (error) { setMsg(error.message); return setOk(false); }
+    const next = data.currentLevel === "aal2" ? "done" : data.nextLevel === "aal2" ? "code" : "setup";
+    setStep(next);
+    const admin = next === "done" && !!(await sb.rpc("is_admin")).data;
+    setOk(admin); if (admin) load();
+  }, [load]);
+  useEffect(() => { enter(); }, [enter]);
   useEffect(() => { if (ok) loadPosts(); }, [ok, loadPosts]);
 
   // Runs a change, reports the result, then refreshes. Asks first when a question is given.
@@ -110,11 +125,14 @@ export default function Admin() {
   const select = (value: string, set: (v: string) => void, all: string, options: string[]) =>
     <select value={value} onChange={e => set(e.target.value)}><option value="">{all}</option>{options.map(o => <option key={o}>{o}</option>)}</select>;
 
-  if (ok === undefined) return <p>Loading…</p>;
+  if (step === "setup" || step === "code") return <div className="admin"><h1>Admin</h1><TwoStep key={step} setup={step === "setup"} onDone={enter} /></div>;
+  if (ok === undefined) return <p>{msg || "Loading…"}</p>;
   if (!ok) return <p>Admins only.</p>;
   return <div className="admin"><h1>Admin</h1>
     <div className="tabs">{TABS.map(t => <button key={t} aria-pressed={t === tab} onClick={() => setTab(t)}>{t}{t === "Approvals" && pending.length > 0 && ` (${pending.length})`}{t === "Stores" && applying > 0 && ` (${applying})`}{t === "Users" && wanting > 0 && ` (${wanting})`}</button>)}</div>
     <p role="status">{msg}</p>
+    {backup ? <TwoStep setup onDone={() => { setBackup(false); setMsg("Backup authenticator added"); }} />
+      : <button type="button" className="second" onClick={() => setBackup(true)}>Add a backup authenticator</button>}
 
     {tab === "Overview" && <><div className="stats">{Object.entries(stats).map(([k, v]) => <div className="box" key={k}><strong>{v}</strong><small>{k}</small></div>)}</div>
       <button onClick={() => setTab("Approvals")}>Check waiting posts ({pending.length})</button>
