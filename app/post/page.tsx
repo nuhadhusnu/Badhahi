@@ -1,5 +1,6 @@
 "use client";
 import Share from "@/components/Share";
+import Alt from "@/components/Alt";
 import Mascot from "@/components/Mascot";
 import Bar from "@/components/Bar";
 import Island from "@/components/Island";
@@ -65,6 +66,7 @@ export default function Post() {
     {type === "sell" && store && <label><input type="checkbox" checked={inStore} onChange={e => setInStore(e.target.checked)} />{T("Post in my store")}: <bdi>{store}</bdi></label>}
     <input name="photos" type="file" accept="image/*" multiple />
     <input dir="auto" name="title" maxLength={100} placeholder={T("Title")} required />
+    <Alt type={type} />
     <select name="category">{CATS.map(c => <option key={c} value={c}>{T(c)}</option>)}</select>
     <div className="field"><span>{T("Island")}</span><Island value={island} onChange={setIsland} /></div>
     {type !== "ask" && <select name="condition"><option value="Like new">{T("Like new")}</option><option value="Good">{T("Good")}</option><option value="Needs minor fix">{T("Needs minor fix")}</option></select>}

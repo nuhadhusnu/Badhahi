@@ -7,7 +7,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { sb, me, CATS } from "@/lib/sb";
 const TABS = ["Overview","Approvals","Stores","Users","Posts","Reports","Islands","Branding & Home"];
-const COLS = "id,title,note,category,island,status,hidden,anonymous,photos,approved";
+const COLS = "id,title,note,category,island,status,hidden,anonymous,photos,approved,title_alt,note_alt";
 const FIELDS = [["home_banner_title","Banner title"],["home_banner_subtitle","Banner subtitle"],["home_banner_cta_text","Button text"],["home_banner_cta_link","Button link (/post or https://…)"],["announcement_bar","Announcement bar"],["home_banner_title_dv","Banner title (Dhivehi)"],["home_banner_subtitle_dv","Banner subtitle (Dhivehi)"],["home_banner_cta_text_dv","Button text (Dhivehi)"],["announcement_bar_dv","Announcement bar (Dhivehi)"]];
 
 export default function Admin() {
@@ -38,7 +38,7 @@ export default function Admin() {
     const [a, b, c, d, e, p] = await Promise.all([sb.rpc("admin_overview"), sb.rpc("admin_users"), sb.rpc("admin_report_list"),
       sb.from("islands").select().order("name"), sb.from("app_settings").select().maybeSingle(),
       // No owner_id here, so incognito posters stay private while being checked.
-      sb.from("listings").select("id,type,title,note,category,condition,price,wants,landmark,handover,island,anonymous,photos").eq("approved", false).order("created_at")]);
+      sb.from("listings").select("id,type,title,title_alt,note,note_alt,category,condition,price,wants,wants_alt,landmark,handover,island,anonymous,photos").eq("approved", false).order("created_at")]);
     const error = a.error || b.error || c.error || d.error || e.error || p.error;
     setPending(p.data || []);
     if (error) setMsg(`${error.message}. Have you run supabase/roles.sql?`);
@@ -121,9 +121,9 @@ export default function Admin() {
       <button onClick={() => setTab("Reports")}>Review pending reports ({reports.length})</button></>}
 
     {tab === "Approvals" && <>{!pending.length && <p>No posts waiting.</p>}{pending.map(p => <div className="box" key={p.id}>
-      {p.photos.map((src: string) => <img className="preview" key={src} src={src} alt="" />)}<b dir="auto">{p.title}</b>
+      {p.photos.map((src: string) => <img className="preview" key={src} src={src} alt="" />)}<b dir="auto">{p.title}</b>{p.title_alt && <b dir="auto">{p.title_alt}</b>}
       <small>{[p.type, p.category, p.condition, p.price != null && `MVR ${p.price}`, p.island || "No island", p.anonymous && "Anonymous"].filter(Boolean).join(" · ")}</small>
-      {[p.note, p.wants && `Wants: ${p.wants}`, p.landmark && `Pickup: ${p.landmark}`, p.handover].filter(Boolean).map(x => <p dir="auto" key={x}>{x}</p>)}
+      {[p.note, p.note_alt, p.wants && `Wants: ${p.wants}`, p.wants_alt && `Wants: ${p.wants_alt}`, p.landmark && `Pickup: ${p.landmark}`, p.handover].filter(Boolean).map(x => <p dir="auto" key={x}>{x}</p>)}
       <div className="acts"><button onClick={() => run(sb.from("listings").update({ approved: true }).eq("id", p.id).select("id").single(), "Approved")}>Approve</button>
         <button className="danger" onClick={() => ask(`Reject and delete "${p.title}"?`, () => sb.from("listings").delete().eq("id", p.id))}>Reject</button></div>
     </div>)}</>}
@@ -146,10 +146,12 @@ export default function Admin() {
       {select(f.category, v => setF({ ...f, category: v }), "All categories", CATS)}
       {f.owner && <button onClick={() => setF({ ...f, owner: "" })}>Show all users</button>}
       {posts.map(p => edit?.id === p.id ? <form className="box" key={p.id} onSubmit={e => { e.preventDefault();
-          run(sb.from("listings").update({ title: edit.title, note: edit.note, category: edit.category, island: edit.island || null,
+          run(sb.from("listings").update({ title: edit.title, note: edit.note, title_alt: edit.title_alt || null, note_alt: edit.note_alt || null, category: edit.category, island: edit.island || null,
             hidden: edit.state === "hidden", ...(edit.state === "hidden" ? {} : { status: edit.state }) }).eq("id", p.id).select("id").single()); setEdit(undefined); }}>
           <input required maxLength={100} value={edit.title} onChange={e => setEdit({ ...edit, title: e.target.value })} />
           <textarea maxLength={1000} placeholder="Description" value={edit.note || ""} onChange={e => setEdit({ ...edit, note: e.target.value })} />
+          <input dir="auto" maxLength={100} placeholder="Title, other language" value={edit.title_alt || ""} onChange={e => setEdit({ ...edit, title_alt: e.target.value })} />
+          <textarea dir="auto" maxLength={1000} placeholder="Description, other language" value={edit.note_alt || ""} onChange={e => setEdit({ ...edit, note_alt: e.target.value })} />
           <select value={edit.category} onChange={e => setEdit({ ...edit, category: e.target.value })}>{CATS.map(c => <option key={c}>{c}</option>)}</select>
           {select(edit.island || "", v => setEdit({ ...edit, island: v }), "No island", islands)}
           <select value={edit.state} onChange={e => setEdit({ ...edit, state: e.target.value })}>{[["open","Available"],["reserved","Unavailable"],["done","Completed"],["hidden","Hidden"]].map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>

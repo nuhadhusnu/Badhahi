@@ -160,3 +160,7 @@ button.heart.on{color:#d6336c}button.heart.on svg{fill:currentColor}
 @media (prefers-reduced-motion:no-preference){.results.from-right{animation:from-right .22s ease-out}.results.from-left{animation:from-left .22s ease-out}}
 @keyframes from-right{from{transform:translateX(36px);opacity:0}}@keyframes from-left{from{transform:translateX(-36px);opacity:0}}
 body{overflow-x:clip}
+/* Optional second language on the post form */
+button.altopen{background:none;border:1px dashed var(--teal);color:var(--teal);font-size:14px}
+fieldset.alt{border:1px dashed var(--edge);border-radius:12px;margin:6px 0;padding:4px 10px 6px}
+fieldset.alt legend{font-size:13px;color:var(--soft);padding:0 4px}

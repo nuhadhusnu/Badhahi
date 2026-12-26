@@ -1,5 +1,5 @@
 "use client";
-import { useT } from "@/lib/i18n";
+import { useT, usePick } from "@/lib/i18n";
 import Request from "@/components/Request";
 import Notify from "@/components/Notify";
 import Payment from "@/components/Payment";
@@ -8,6 +8,7 @@ import { useParams } from "next/navigation";
 import { sb, me, label } from "@/lib/sb";
 export default function Chat() {
   const T = useT();
+  const pick = usePick();
   const { id } = useParams<{ id: string }>();
   const [t, setT] = useState<any>();
   const [msgs, setMsgs] = useState<any[]>([]);
@@ -25,7 +26,7 @@ export default function Chat() {
     setText(""); load();
   }
   const status = async (s: string) => { await sb.from("listings").update({ status: s, chosen: s === "open" ? null : id }).eq("id", t.listing_id); load(); };
-  return <><h1>{t.title}</h1><p>{T(t.other)}, {T(label(t.type, t.status))}</p>
+  return <><h1>{pick(t.title, t.title_alt)}</h1><p>{T(t.other)}, {T(label(t.type, t.status))}</p>
     <Request t={t} done={load} /><Notify />
     {t.type === "sell" && <Payment thread={id} />}
     {t.type !== "sell" && <>

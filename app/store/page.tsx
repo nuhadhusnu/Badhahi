@@ -5,11 +5,12 @@ import Bar from "@/components/Bar";
 import BankAccount from "@/components/BankAccount";
 import Logo from "@/components/Logo";
 import ProApply from "@/components/ProApply";
-import { useT } from "@/lib/i18n";
+import { useT, usePick } from "@/lib/i18n";
 import { sb, me, upload, sendDoc, label } from "@/lib/sb";
 // My store: apply, wait for approval, then manage the store apart from the personal profile.
 export default function MyStore() {
   const T = useT();
+  const pick = usePick();
   const [s, setS] = useState<any>();
   const [pro, setPro] = useState(false);
   const [items, setItems] = useState<any[]>([]);
@@ -74,7 +75,7 @@ export default function MyStore() {
       <Link className="cta" href="/post?type=sell">{T("Add item to store")}</Link>
       <Link className="cta second" href={`/store/${s.id}`}>{T("View store page")}</Link>
       {!items.length && <p>{T("No items in your store yet.")}</p>}
-      {items.map(m => <Link className={`card ${m.status}`} key={m.id} href={`/listing/${m.id}`}><div><b>{m.title}</b><small>MVR {m.price} · {m.qty} {T("pieces left")} · {T(m.approved === false ? "Waiting for approval" : label(m.type, m.status))}</small></div></Link>)}
+      {items.map(m => <Link className={`card ${m.status}`} key={m.id} href={`/listing/${m.id}`}><div><b>{pick(m.title, m.title_alt)}</b><small>MVR {m.price} · {m.qty} {T("pieces left")} · {T(m.approved === false ? "Waiting for approval" : label(m.type, m.status))}</small></div></Link>)}
     </>}
     <p>{T(msg)}</p>
   </>;

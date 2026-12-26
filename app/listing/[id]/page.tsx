@@ -9,7 +9,7 @@ import Bar from "@/components/Bar";
 import Request from "@/components/Request";
 import { hold as holdItem } from "@/lib/cart";
 import Link from "next/link";
-import { useT } from "@/lib/i18n";
+import { useT, usePick } from "@/lib/i18n";
 import { useIslandName } from "@/lib/islands";
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
@@ -17,6 +17,7 @@ import { sb, me, label } from "@/lib/sb";
 export default function Listing() {
   const T = useT();
   const isle = useIslandName();
+  const pick = usePick();
   const { id } = useParams<{ id: string }>();
   const [l, setL] = useState<any>();
   const [text, setText] = useState("");
@@ -61,11 +62,11 @@ export default function Listing() {
   }
   return <>
     <Bar title="Listing" />
-    <div className="photos">{l.photos.map((p: string) => <img key={p} src={p} alt={l.title} />)}</div>
-    <h1>{l.title}</h1>
+    <div className="photos">{l.photos.map((p: string) => <img key={p} src={p} alt={pick(l.title, l.title_alt)} />)}</div>
+    <h1 dir="auto">{pick(l.title, l.title_alt)}</h1>
     <p className={l.status}><span className="status">{T(label(l.type, l.status))}</span></p>
-    <p>{l.note}</p>
-    {[["From", l.store_id ? <Link key="s" href={`/store/${l.store_id}`}><Logo src={l.store_logo} name={l.owner_name} size={24} />{l.owner_name} ✓</Link> : l.anonymous ? T("Anonymous neighbor") : l.owner_name], ["Condition", T(l.condition || l.ask_tag)], ["Wants", l.wants], ["MVR", off(l) ? <span key="p" className="prices"><strong>{l.price}</strong><s>{l.old_price}</s><span className="kind off" dir="ltr">{off(l)}% OFF</span></span> : l.price], ["Pieces left", sell && (l.qty > 1 || l.mine) ? l.qty : null], ["Handover", l.handover?.split(" | ").map((x: string) => T(x)).join(" · ")], ["Sold", sold || null], ["Island", isle(l.island)], ["Pickup", l.landmark], ["Return by", l.return_by]]
+    <p dir="auto">{pick(l.note, l.note_alt)}</p>
+    {[["From", l.store_id ? <Link key="s" href={`/store/${l.store_id}`}><Logo src={l.store_logo} name={l.owner_name} size={24} />{l.owner_name} ✓</Link> : l.anonymous ? T("Anonymous neighbor") : l.owner_name], ["Condition", T(l.condition || l.ask_tag)], ["Wants", pick(l.wants, l.wants_alt)], ["MVR", off(l) ? <span key="p" className="prices"><strong>{l.price}</strong><s>{l.old_price}</s><span className="kind off" dir="ltr">{off(l)}% OFF</span></span> : l.price], ["Pieces left", sell && (l.qty > 1 || l.mine) ? l.qty : null], ["Handover", l.handover?.split(" | ").map((x: string) => T(x)).join(" · ")], ["Sold", sold || null], ["Island", isle(l.island)], ["Pickup", l.landmark], ["Return by", l.return_by]]
       .map(([k, v]) => v != null && v !== "" && <div className="row" key={k}><span>{T(k)}</span><span>{v}</span></div>)}
     {reqs.filter(r => l.mine ? r.request === "pending" || r.request === "accepted" && (l.type === "sell" || l.status === "reserved") : r.request !== "completed" && r.request !== "cancelled").map(r => <Request key={r.id} t={r} contact done={() => location.reload()} />)}
     {l.approved === false && <p className="notice">{T("Waiting for approval")}</p>}
@@ -75,7 +76,7 @@ export default function Listing() {
         <button type="button" aria-label="More" disabled={count >= l.qty} onClick={() => setN(count + 1)}>+</button></div>}
     {canHold && sell && count > 1 && <p className="total">MVR {Math.round(count * l.price * 100) / 100}</p>}
     {writing && !l.mine && l.status === "open" && <div className="compose">
-      <textarea autoFocus dir="auto" value={text} onChange={e => setText(e.target.value)} placeholder={l.type === "swap" ? "What are you offering?" : "e.g. I can pick up after 5 PM"} />
+      <textarea autoFocus dir="auto" value={text} onChange={e => setText(e.target.value)} placeholder={T(l.type === "swap" ? "What are you offering?" : "e.g. I can pick up after 5 PM")} />
       {l.type === "ask" && <label><input type="checkbox" checked={anon} onChange={e => setAnon(e.target.checked)} />{T("Reply anonymously")}</label>}
       <button disabled={!text.trim()} onClick={send}>{T("Send")}</button></div>}
     <div className="actionbar postbar">

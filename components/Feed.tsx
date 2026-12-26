@@ -84,7 +84,7 @@ export default function Feed({ only }: { only?: string }) {
     else if (island) q = q.eq("island", island);
     // Drop characters that have a meaning in the filter syntax.
     const term = search.replace(/[,()"\\%*_]/g, " ").trim();
-    if (term) q = q.or(["title", "note", "category", "wants", "landmark"].map(c => `${c}.ilike.%${term}%`).join(","));
+    if (term) q = q.or(["title", "note", "category", "wants", "landmark", "title_alt", "note_alt", "wants_alt"].map(c => `${c}.ilike.%${term}%`).join(","));
     const timer = setTimeout(() => q.order("created_at", { ascending: false }).limit(60).abortSignal(AbortSignal.timeout(15000))
       .then(({ data, error }) => { if (stale) return; setItems(data || []); setErr(error?.message || ""); }), term ? 300 : 0);
     return () => { stale = true; clearTimeout(timer); };

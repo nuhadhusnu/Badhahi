@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { sb, me, upload, CATS } from "@/lib/sb";
 import { useT } from "@/lib/i18n";
+import Alt from "@/components/Alt";
 import Bar from "@/components/Bar";
 import Island from "@/components/Island";
 export default function Edit() {
@@ -25,6 +26,7 @@ export default function Edit() {
     const isle = island || l.island;
     try {
       const row: Record<string, any> = Object.fromEntries(f);
+      for (const k of ["title_alt", "note_alt", "wants_alt"]) if (row[k] === "") row[k] = null;
       if (isle) row.island = isle;
       if (l.type === "give" || l.type === "ask") row.anonymous = f.has("anonymous");
       if (files.length) row.photos = await Promise.all(files.map(upload));
@@ -38,6 +40,7 @@ export default function Edit() {
   return <form onSubmit={save}>
     <Bar title="Edit post" />
     {input("title", "Title", { required: true, maxLength: 100 })}
+    <Alt type={l.type} post={l} />
     <label>{T("Category")}<select name="category" defaultValue={l.category}>{CATS.map(c => <option key={c} value={c}>{T(c)}</option>)}</select></label>
     <div className="field"><span>{T("Island")}</span><Island value={island || l.island || ""} onChange={setIsland} /></div>
     {l.type !== "ask" && <label>{T("Condition")}<select name="condition" defaultValue={l.condition || "Good"}>{["Like new","Good","Needs minor fix"].map(c => <option key={c} value={c}>{T(c)}</option>)}</select></label>}
