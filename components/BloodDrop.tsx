@@ -4,18 +4,23 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { sb } from "@/lib/sb";
 import { useT } from "@/lib/i18n";
-// A floating drop while someone needs blood. Tapping it pops it and opens the requests; it returns only for a new one.
-const seen = (): string[] => { try { return JSON.parse(localStorage.getItem("bloodseen") || "[]"); } catch { return []; } };
+// A floating drop while someone needs blood. Tapping it pops it and opens the requests; it returns at the next login or app opening.
+// What was popped is remembered for this visit and this login only, never for the phone or other users.
+const seen = (key: string): string[] => { try { return JSON.parse(sessionStorage.getItem(key) || "[]"); } catch { return []; } };
 export default function BloodDrop() {
   const T = useT(), path = usePathname();
   const router = useRouter();
   const [ids, setIds] = useState<string[]>([]);   // requests not yet opened from the drop
   const [popping, setPopping] = useState(false);
+  const [key, setKey] = useState("");
   useEffect(() => {
     const check = async () => {
-      if (!(await sb.auth.getSession()).data.session) return setIds([]);
+      const user = (await sb.auth.getSession()).data.session?.user;
+      if (!user) return setIds([]);
+      const k = `bloodseen:${user.id}:${user.last_sign_in_at}`;
+      setKey(k);
       const r = await sb.from("notice_feed").select("id").eq("kind", "blood").eq("approved", true);
-      const old = seen();
+      const old = seen(k);
       setIds((r.data || []).map(n => n.id).filter(id => !old.includes(id)));
     };
     check(); const i = setInterval(check, 60000); return () => clearInterval(i);
@@ -24,7 +29,7 @@ export default function BloodDrop() {
     e.preventDefault(); if (popping) return;
     setPopping(true);
     setTimeout(() => {
-      try { localStorage.setItem("bloodseen", JSON.stringify([...seen(), ...ids].slice(-100))); } catch {}
+      try { sessionStorage.setItem(key, JSON.stringify([...seen(key), ...ids])); } catch {}
       setIds([]); setPopping(false); router.push("/notices?kind=blood");
     }, 450);
   }
