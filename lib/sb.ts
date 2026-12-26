@@ -24,11 +24,13 @@ export async function shrink(file: File) {
   const blob = await new Promise<Blob>(r => c.toBlob(b => r(b!), "image/jpeg", 0.8));
   return blob;
 }
+// The database refuses an upload over the daily limit; say so in plain words.
+export const uploadError = (e: { message: string }) => /row-level security/i.test(e.message) ? new Error("Upload limit reached for today. Try again tomorrow.") : e;
 export async function upload(file: File) {
   const blob = await shrink(file);
   const path = `${crypto.randomUUID()}.jpg`;
   const { error } = await sb.storage.from("photos").upload(path, blob);
-  if (error) throw error;
+  if (error) throw uploadError(error);
   return sb.storage.from("photos").getPublicUrl(path).data.publicUrl;
 }
 // Private documents. Photos are resized (which also removes location data); PDFs are sent as they are.
@@ -36,6 +38,6 @@ export async function sendDoc(uid: string, file: File) {
   const pdf = file.type === "application/pdf";
   const path = `${uid}/${crypto.randomUUID()}.${pdf ? "pdf" : "jpg"}`;
   const { error } = await sb.storage.from("docs").upload(path, pdf ? file : await shrink(file));
-  if (error) throw error;
+  if (error) throw uploadError(error);
   return path;
 }

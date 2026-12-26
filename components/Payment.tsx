@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { sb, shrink } from "@/lib/sb";
+import { sb, shrink, uploadError } from "@/lib/sb";
 import { useT } from "@/lib/i18n";
 // Cash or bank transfer, straight between buyer and seller. The app never holds money.
 export default function Payment({ thread }: { thread: string }) {
@@ -25,7 +25,7 @@ export default function Payment({ thread }: { thread: string }) {
     try {
       const path = `${thread}/${crypto.randomUUID()}.jpg`;
       const { error } = await sb.storage.from("slips").upload(path, await shrink(f));
-      if (error) throw error;
+      if (error) throw uploadError(error);
       await choose("transfer", path);
     } catch (e: any) { setMsg(e.message); }
     setBusy(false);

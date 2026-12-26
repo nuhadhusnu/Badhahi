@@ -25,6 +25,7 @@ Then run `supabase/banner-dhivehi.sql`, `supabase/security.sql` `supabase/roles.
 - `offers.sql`
 - `sold.sql`
 - `bilingual.sql`
+- `upload-limit.sql`
 
 ## Make yourself admin
 Sign in to the app once, then run in SQL Editor:
