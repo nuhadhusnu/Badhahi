@@ -29,6 +29,7 @@ Then run `supabase/banner-dhivehi.sql`, `supabase/security.sql` `supabase/roles.
 - `admin-2fa.sql`
 - `expire.sql`
 - `community.sql`, then redeploy `functions/notify`
+- `notices-open.sql`, then redeploy `functions/notify`. For notice emails add the secrets `BREVO_API_KEY` and `MAIL_FROM`
 
 ## Make yourself admin
 Sign in to the app once, then run in SQL Editor:

@@ -14,6 +14,39 @@ async function send(privateKey: string, who: string[], text: string, url: string
     .catch(async e => { if (e.statusCode === 404 || e.statusCode === 410) await db.from("push_subs").delete().eq("endpoint", s.endpoint); })));
 }
 
+const HEADINGS = { blood: "Blood needed", lost: "Lost", found: "Found", event: "Event" };
+
+// A community notice goes to every registered phone, and by email once an email service is set up.
+async function announce(privateKey: string, id: string) {
+  const { data: n } = await db.from("notices").select("title, body, kind, island, phone").eq("id", id).single();
+  if (!n) return;
+  const heading = `${HEADINGS[n.kind as "blood"]}${n.island ? ` · ${n.island}` : ""}`;
+  webpush.setVapidDetails("https://badhahi.vercel.app", PUBLIC_KEY, privateKey);
+  const message = JSON.stringify({ title: heading, body: n.title, url: n.kind === "blood" ? "/notices?kind=blood" : "/notices" });
+  for (let from = 0; ; from += 500) {
+    const { data: phones } = await db.rpc("notice_phones", { n: id }).range(from, from + 499);
+    await Promise.all((phones || []).map((s: { endpoint: string; p256dh: string; auth: string }) =>
+      webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, message, { urgency: "high", TTL: 86400 })
+        .catch(async e => { if (e.statusCode === 404 || e.statusCode === 410) await db.from("push_subs").delete().eq("endpoint", s.endpoint); })));
+    if ((phones?.length || 0) < 500) break;
+  }
+  // Keys are kept in Supabase (Edge Functions > Secrets), never in the code.
+  const apiKey = Deno.env.get("BREVO_API_KEY"), sender = Deno.env.get("MAIL_FROM");
+  if (!apiKey || !sender) return;
+  const { data: people } = await db.rpc("notice_emails", { n: id }).range(0, 299);   // the free plan sends 300 a day
+  const text = [`${heading}`, n.title, n.body, n.phone && `Phone: ${n.phone}`, "https://badhahi.vercel.app/notices",
+    "You get this because you have a Badhahi account."].filter(Boolean).join("\n\n");
+  for (let i = 0; i < (people?.length || 0); i += 50) {
+    const res = await fetch("https://api.brevo.com/v3/smtp/email", {
+      method: "POST", headers: { "api-key": apiKey, "content-type": "application/json" },
+      // One message each, so nobody sees another person's address.
+      body: JSON.stringify({ sender: { name: "Badhahi", email: sender }, subject: `${heading}: ${n.title}`, textContent: text,
+        messageVersions: people!.slice(i, i + 50).map((p: { email: string }) => ({ to: [{ email: p.email }] })) }),
+    });
+    if (!res.ok) { console.log("email failed", res.status, await res.text()); break; }
+  }
+}
+
 Deno.serve(async req => {
   const { data: key } = await db.from("push_keys").select().single();
   if (!key || req.headers.get("x-hook-secret") !== key.hook_secret) return new Response("no", { status: 401 });
@@ -26,9 +59,7 @@ Deno.serve(async req => {
     return new Response("ok");
   }
   if (kind === "notice") {
-    const { data: n } = await db.from("notices").select("title, kind, approved").eq("id", id).single();
-    const { data: who } = await db.rpc("notice_targets", { n: id });
-    if (n) await send(key.private_key, (who || []).map(x => x.user_id), `${n.approved ? "Blood donation needed:" : "Notice waiting for approval:"} ${n.title}`, n.approved ? "/notices" : "/admin");
+    await announce(key.private_key, id);
     return new Response("ok");
   }
   const { data: t } = await db.from("threads").select("requester_id, qty, listings(owner_id, title, type)").eq("id", thread).single();

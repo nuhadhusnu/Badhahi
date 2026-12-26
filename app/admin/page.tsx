@@ -7,7 +7,7 @@ import { ATOLLS, findIslands, type Isle } from "@/lib/islands";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { sb, me, CATS } from "@/lib/sb";
-const TABS = ["Overview","Approvals","Stores","Users","Posts","Reports","Islands","Branding & Home"];
+const TABS = ["Overview","Approvals","Notices","Stores","Users","Posts","Reports","Islands","Branding & Home"];
 const COLS = "id,title,note,category,island,status,hidden,anonymous,photos,approved,title_alt,note_alt";
 const FIELDS = [["home_banner_title","Banner title"],["home_banner_subtitle","Banner subtitle"],["home_banner_cta_text","Button text"],["home_banner_cta_link","Button link (/post or https://…)"],["announcement_bar","Announcement bar"],["home_banner_title_dv","Banner title (Dhivehi)"],["home_banner_subtitle_dv","Banner subtitle (Dhivehi)"],["home_banner_cta_text_dv","Button text (Dhivehi)"],["announcement_bar_dv","Announcement bar (Dhivehi)"]];
 
@@ -44,7 +44,7 @@ export default function Admin() {
       sb.from("islands").select().order("name"), sb.from("app_settings").select().maybeSingle(),
       // No owner_id here, so incognito posters stay private while being checked.
       sb.from("listings").select("id,type,title,title_alt,note,note_alt,category,condition,price,wants,wants_alt,landmark,handover,island,anonymous,photos").eq("approved", false).order("created_at")]);
-    setNotices((await sb.from("notices").select("id,kind,title,body,island,phone,event_date").eq("approved", false).gt("expires_at", new Date().toISOString()).order("created_at")).data || []);
+    setNotices((await sb.from("notice_feed").select().order("created_at", { ascending: false }).limit(100)).data || []);
     const error = a.error || b.error || c.error || d.error || e.error || p.error;
     setPending(p.data || []);
     if (error) setMsg(`${error.message}. Have you run supabase/roles.sql?`);
@@ -84,6 +84,13 @@ export default function Admin() {
   }
   const ask = (q: string, change: () => PromiseLike<{ error: any }>) => { if (confirm(q)) run(change(), "Done"); };
 
+  async function removeAndBlock(id: string) {
+    const { data, error } = await sb.from("notices").select("owner_id").eq("id", id).single();
+    if (error) return { error };
+    const b = await sb.from("blocked").insert({ user_id: data.owner_id });
+    if (b.error && b.error.code !== "23505") return { error: b.error };
+    return await sb.from("notices").delete().eq("id", id);
+  }
   async function renameIsland(old: string) {
     const next = prompt(`New name for ${old}`, old)?.trim();
     if (next && next !== old) run(sb.from("islands").update({ name: next }).eq("name", old));
@@ -131,25 +138,27 @@ export default function Admin() {
   if (ok === undefined) return <p>{msg || "Loading…"}</p>;
   if (!ok) return <p>Admins only.</p>;
   return <div className="admin"><h1>Admin</h1>
-    <div className="tabs">{TABS.map(t => <button key={t} aria-pressed={t === tab} onClick={() => setTab(t)}>{t}{t === "Approvals" && pending.length + notices.length > 0 && ` (${pending.length + notices.length})`}{t === "Stores" && applying > 0 && ` (${applying})`}{t === "Users" && wanting > 0 && ` (${wanting})`}</button>)}</div>
+    <div className="tabs">{TABS.map(t => <button key={t} aria-pressed={t === tab} onClick={() => setTab(t)}>{t}{t === "Approvals" && pending.length > 0 && ` (${pending.length})`}{t === "Notices" && notices.length > 0 && ` (${notices.length})`}{t === "Stores" && applying > 0 && ` (${applying})`}{t === "Users" && wanting > 0 && ` (${wanting})`}</button>)}</div>
     <p role="status">{msg}</p>
     {backup ? <TwoStep setup onDone={() => { setBackup(false); setMsg("Backup authenticator added"); }} />
       : <button type="button" className="second" onClick={() => setBackup(true)}>Add a backup authenticator</button>}
 
     {tab === "Overview" && <><div className="stats">{Object.entries(stats).map(([k, v]) => <div className="box" key={k}><strong>{v}</strong><small>{k}</small></div>)}</div>
-      <button onClick={() => setTab("Approvals")}>Check waiting posts ({pending.length + notices.length})</button>
+      <button onClick={() => setTab("Approvals")}>Check waiting posts ({pending.length})</button>
       <button onClick={() => setTab("Reports")}>Review pending reports ({reports.length})</button></>}
 
-    {tab === "Approvals" && <>{!pending.length && !notices.length && <p>No posts waiting.</p>}{notices.map(n => <div className="box" key={n.id}>
-      <b dir="auto">{n.title}</b><small>{["Notice", n.kind, n.island, n.phone, n.event_date].filter(Boolean).join(" · ")}</small>{n.body && <p dir="auto">{n.body}</p>}
-      <div className="acts"><button onClick={() => run(sb.from("notices").update({ approved: true }).eq("id", n.id).select("id").single(), "Approved")}>Approve</button>
-        <button className="danger" onClick={() => ask(`Reject and delete "${n.title}"?`, () => sb.from("notices").delete().eq("id", n.id))}>Reject</button></div>
-    </div>)}{pending.map(p => <div className="box" key={p.id}>
+    {tab === "Approvals" && <>{!pending.length && <p>No posts waiting.</p>}{pending.map(p => <div className="box" key={p.id}>
       {p.photos.map((src: string) => <img className="preview" key={src} src={src} alt="" />)}<b dir="auto">{p.title}</b>{p.title_alt && <b dir="auto">{p.title_alt}</b>}
       <small>{[p.type, p.category, p.condition, p.price != null && `MVR ${p.price}`, p.island || "No island", p.anonymous && "Anonymous"].filter(Boolean).join(" · ")}</small>
       {[p.note, p.note_alt, p.wants && `Wants: ${p.wants}`, p.wants_alt && `Wants: ${p.wants_alt}`, p.landmark && `Pickup: ${p.landmark}`, p.handover].filter(Boolean).map(x => <p dir="auto" key={x}>{x}</p>)}
       <div className="acts"><button onClick={() => run(sb.from("listings").update({ approved: true }).eq("id", p.id).select("id").single(), "Approved")}>Approve</button>
         <button className="danger" onClick={() => ask(`Reject and delete "${p.title}"?`, () => sb.from("listings").delete().eq("id", p.id))}>Reject</button></div>
+    </div>)}</>}
+
+    {tab === "Notices" && <>{!notices.length && <p>No notices.</p>}{notices.map(n => <div className="box" key={n.id}>
+      <b dir="auto">{n.title}</b><small>{[n.kind, n.owner_name, n.island, n.phone, n.event_date, new Date(n.created_at).toLocaleString()].filter(Boolean).join(" · ")}</small>{n.body && <p dir="auto">{n.body}</p>}
+      <div className="acts"><button className="danger" onClick={() => ask(`Delete "${n.title}"?`, () => sb.from("notices").delete().eq("id", n.id))}>Delete</button>
+        <button className="danger" onClick={() => ask(`Delete this notice and block ${n.owner_name}?`, () => removeAndBlock(n.id))}>Delete and block</button></div>
     </div>)}</>}
 
     {tab === "Stores" && <StoreAdmin onCount={setApplying} />}

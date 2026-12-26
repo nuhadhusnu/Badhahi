@@ -13,6 +13,7 @@ const POLICY: { title: [string, string]; lines: [string, string][] }[] = [
   ] },
   { title: ["Who can see it", "ފެންނާނީ ކާކަށް"], lines: [
     ["Posts and their photos are public. Your name shows unless you use Heyo Hithun.", "ޕޯސްޓާއި ފޮޓޯ އާންމުކޮށް ފެންނާނެ. ހެޔޮ ހިތުން ބޭނުން ނުކުރާނަމަ ނަން ފެންނާނެ."],
+    ["Community notices are sent to everyone by phone notification, and may be emailed.", "މުޖުތަމަޢުގެ އިޢުލާން ހުރިހާ މީހުންނަށް ފޯނު ނޮޓިފިކޭޝަނުން ދާނެ، އީމެއިލް ވެސް ކުރެވިދާނެ."],
     ["A phone number in a community notice is shown to everyone signed in.", "އިޢުލާނުގައިވާ ފޯނު ނަންބަރު ވަންނަ ހުރިހާ މީހުންނަށް ފެންނާނެ."],
     ["Chats and slips are for the two people in that chat.", "ޗެޓާއި ސްލިޕް ފެންނާނީ އެ ޗެޓްގައިވާ ދެމީހުންނަށް."],
     ["Your bank account is shown to a buyer whose request you accept.", "ބޭންކް އެކައުންޓް ފެންނާނީ ތިޔަބޭފުޅާ އެދުން ޤަބޫލުކުރާ ފަރާތަށް."],
