@@ -29,6 +29,7 @@ const RULES: { title: [string, string]; lines: [string, string][] }[] = [
   { title: ["If a rule is broken", "ގަވާއިދާ ޚިލާފުވެއްޖެނަމަ"], lines: [
     ["Tap Report on the post. Admins can remove posts and block accounts.", "ޕޯސްޓްގައިވާ ރިޕޯޓަށް ފިތާލައްވާ. އެޑްމިނުންނަށް ޕޯސްޓް ނައްޓާލައި، އެކައުންޓް ބްލޮކްކުރެވޭނެ."],
     ["Badhahi connects neighbours. Each deal is between the two of you.", "ބަދަހިން ކުރަނީ އަވަށްޓެރިން ގުޅުވައިދިނުން. ކޮންމެ މުޢާމަލާތަކީ ދެފަރާތުގެ މެދުގައި ވާ ކަމެއް."],
+    ["If a problem arises, we will look into it. But Badhahi is not responsible for any loss, damage or dispute.", "މައްސަލައެއް ދިމާވެއްޖެނަމަ، އަޅުގަނޑުމެން ބަލާނަމެވެ. ނަމަވެސް ލިބޭ އެއްވެސް ގެއްލުމަކަށް، ނުވަތަ ދިމާވާ ހަމަނުޖެހުމަކަށް ބަދަހި ޒިންމާއެއް ނުވާނެވެ."],
   ] },
 ];
 
