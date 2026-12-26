@@ -1,0 +1,60 @@
+"use client";
+import Bar from "@/components/Bar";
+import Island from "@/components/Island";
+import { useT } from "@/lib/i18n";
+import { useIslandName } from "@/lib/islands";
+import { useCallback, useEffect, useState } from "react";
+import { sb, me } from "@/lib/sb";
+const KINDS = { lost: "Lost", found: "Found", blood: "Blood needed", event: "Event" } as const;
+export default function Notices() {
+  const T = useT(), isle = useIslandName();
+  const [list, setList] = useState<any[]>();
+  const [tab, setTab] = useState("all");
+  const [adding, setAdding] = useState(false);
+  const [kind, setKind] = useState("lost");
+  const [island, setIsland] = useState("");
+  const [admin, setAdmin] = useState(false);
+  const [err, setErr] = useState("");
+  const load = useCallback(async () => {
+    const r = await sb.from("notice_feed").select().order("created_at", { ascending: false }).limit(100);
+    // Blood requests come first.
+    setList((r.data || []).sort((a, b) => +(b.kind === "blood") - +(a.kind === "blood")));
+  }, []);
+  useEffect(() => { me().then(async id => { if (!id) return;
+    sb.rpc("is_admin").then(r => setAdmin(!!r.data));
+    setIsland((await sb.from("profiles").select("island").eq("id", id).maybeSingle()).data?.island || "");
+    load(); }); }, [load]);
+  async function add(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault(); setErr("");
+    if (!island) return setErr("Choose an island.");
+    const row = Object.fromEntries([...new FormData(e.currentTarget)].filter(([, v]) => v !== ""));
+    const { error } = await sb.from("notices").insert({ ...row, kind, island });
+    if (error) return setErr(/phone/.test(error.message) ? "Check the phone number." : error.message);
+    setAdding(false); load();
+  }
+  return <><Bar title="Community notices" />
+    {!adding ? <button type="button" onClick={() => setAdding(true)}>+ {T("Add a notice")}</button> : <form className="box" onSubmit={add}>
+      <div className="chips">{Object.entries(KINDS).map(([k, v]) => <label key={k}><input type="radio" checked={kind === k} onChange={() => setKind(k)} />{T(v)}</label>)}</div>
+      <input dir="auto" name="title" maxLength={100} required placeholder={T(kind === "blood" ? "e.g. O+ blood needed at the health centre" : "Title")} />
+      <textarea dir="auto" name="body" maxLength={1000} placeholder={T("Details")} />
+      <div className="field"><span>{T("Island")}</span><Island value={island} onChange={setIsland} /></div>
+      {kind === "event" && <label>{T("Event date")}<input type="date" name="event_date" required /></label>}
+      <input name="phone" type="tel" dir="ltr" maxLength={20} required={kind === "blood"} placeholder={T(kind === "blood" ? "Phone number" : "Phone number (optional)")} />
+      <small>{T("Signed-in people can see this phone number.")}</small>
+      <button>{T("Post notice")}</button>
+      <button type="button" className="second" onClick={() => setAdding(false)}>{T("Cancel")}</button>
+      <p>{T(err)}</p>
+    </form>}
+    <div className="tabs kinds">{["all", ...Object.keys(KINDS)].map(k => <button type="button" key={k} aria-pressed={k === tab} onClick={() => setTab(k)}>{T(k === "all" ? "All" : KINDS[k as "lost"])}</button>)}</div>
+    {list && !list.filter(n => tab === "all" || n.kind === tab).length && <p>{T("No notices yet.")}</p>}
+    {list?.filter(n => tab === "all" || n.kind === tab).map(n => <div className="box notice-card" key={n.id}>
+      <span className={`kind ${n.kind}`}>{T(KINDS[n.kind as "lost"])}</span>
+      <b dir="auto">{n.title}</b>
+      {n.body && <p dir="auto">{n.body}</p>}
+      <small><bdi>{isle(n.island)}</bdi> · <bdi>{n.owner_name}</bdi>{n.event_date && <> · <bdi dir="ltr">{n.event_date}</bdi></>}</small>
+      {!n.approved && <span className="status">{T("Waiting for approval")}</span>}
+      {n.phone && <a className="banner-cta" dir="ltr" href={`tel:${n.phone.replace(/ /g, "")}`}>📞 {n.phone}</a>}
+      {(n.mine || admin) && <button type="button" className="second" onClick={async () => { if (confirm(T("Delete this notice?"))) { await sb.from("notices").delete().eq("id", n.id); load(); } }}>{T("Delete")}</button>}
+    </div>)}
+  </>;
+}

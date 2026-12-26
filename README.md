@@ -27,6 +27,8 @@ Then run `supabase/banner-dhivehi.sql`, `supabase/security.sql` `supabase/roles.
 - `bilingual.sql`
 - `upload-limit.sql`
 - `admin-2fa.sql`
+- `expire.sql`
+- `community.sql`, then redeploy `functions/notify`
 
 ## Make yourself admin
 Sign in to the app once, then run in SQL Editor:

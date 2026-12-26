@@ -101,6 +101,7 @@ export default function Feed({ only }: { only?: string }) {
       <Slides images={lines(s.home_banner_image_url)} />
       <div className="hello today"><div className="greet"><div><b dir="auto">{own("home_banner_title") || T(hi)}</b>{own("home_banner_subtitle") && <small dir="auto">{own("home_banner_subtitle")}</small>}
         {s.home_banner_cta_text && link && <a className="banner-cta" href={link}>{own("home_banner_cta_text") || s.home_banner_cta_text}</a>}</div><Mascot /></div><Today island={island} /></div></>}
+    {!only && <div className="quick"><Link href="/notices">📢 {T("Community notices")}</Link><Link href="/alerts">🔔 {T("My alerts")}</Link></div>}
     <div className="filters">
     {!only && <div className="tabs">{TABS.map(t =>
       <button key={t} aria-pressed={t === tab} onClick={() => show(t)}>{T(t === "all" ? "All" : t === "sell" ? "Sell/Buy" : t)}</button>)}</div>}
@@ -113,6 +114,7 @@ export default function Feed({ only }: { only?: string }) {
     </div>
     <div ref={results} key={tab} className={only ? undefined : `results ${slide}`}>
       {err && <div className="notice" role="alert"><p>{T("Could not load posts. Check your internet and try again.")}</p><button type="button" onClick={() => setTries(n => n + 1)}>{T("Try again")}</button></div>}
+      {search.trim().length > 1 && <Link className="alertme" href={`/alerts?term=${encodeURIComponent(search.trim())}`}>🔔 {T("Alert me about")} <bdi>“{search.trim()}”</bdi></Link>}
       {!items ? <p>{T("Loading…")}</p> : !items.length && !err && <p>{T(search ? "No items found" : "Nothing here yet. Tap + to post the first one.")}</p>}
       <div className="feed">{items?.map(i => <PostCard key={i.id} i={i} saved={!!fav.ids?.includes(i.id)} toggle={() => fav.toggle(i.id)} />)}</div>
     </div>

@@ -5,6 +5,8 @@ import { sb } from "@/lib/sb";
 import { useT, useLang, LangButton } from "@/lib/i18n";
 import Island from "@/components/Island";
 import Link from "next/link";
+// Email links stay off until a proper mail sender is set up in Supabase.
+const EMAIL_LOGIN = false;
 export default function Login() {
   const T = useT(), lang = useLang();
   const [uid, setUid] = useState("");
@@ -54,10 +56,10 @@ export default function Login() {
       <button disabled={!island || !agreed}>{T("Start sharing")}</button>
     </form> : <>
       <button onClick={google}>{T("Continue with Google")}</button>
-      <form onSubmit={sendLink}>
+      {EMAIL_LOGIN && <form onSubmit={sendLink}>
         <label>{T("Email address")}<input type="email" required dir="ltr" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} /></label>
         <button disabled={busy}>{T("Send login link")}</button>
-      </form>
+      </form>}
     </>}
     <p role="status">{msg}</p>
   </>;

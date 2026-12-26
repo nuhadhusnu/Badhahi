@@ -1,14 +1,36 @@
-// Sends a phone notification when a reservation changes. Called only by the database (shared secret).
+// Sends phone notifications: order changes, alerts and community notices. Called only by the database (shared secret).
 import { createClient } from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
 
 const PUBLIC_KEY = "BPvJtz4TvYPHrCd6ARpgBtHlGTHT_BFXQ2hTdIpyevREomDKK-yH6DqkSntlH6og-e0aLhid9YDWyOPN3m4fdu8";
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 
+async function send(privateKey: string, who: string[], text: string, url: string) {
+  if (!who.length) return;
+  const { data: subs } = await db.from("push_subs").select().in("user_id", who);
+  webpush.setVapidDetails("https://badhahi.vercel.app", PUBLIC_KEY, privateKey);
+  const message = JSON.stringify({ title: "Badhahi", body: text, url });
+  await Promise.all((subs || []).map(s => webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, message)
+    .catch(async e => { if (e.statusCode === 404 || e.statusCode === 410) await db.from("push_subs").delete().eq("endpoint", s.endpoint); })));
+}
+
 Deno.serve(async req => {
   const { data: key } = await db.from("push_keys").select().single();
   if (!key || req.headers.get("x-hook-secret") !== key.hook_secret) return new Response("no", { status: 401 });
-  const { thread, request } = await req.json();
+  const { thread, request, kind, id } = await req.json();
+  // New post matching someone's alert, or a community notice.
+  if (kind === "alert") {
+    const { data: l } = await db.from("listings").select("title").eq("id", id).single();
+    const { data: who } = await db.rpc("alert_targets", { l: id });
+    if (l) await send(key.private_key, (who || []).map(x => x.user_id), `New post for your alert: ${l.title}`, `/listing/${id}`);
+    return new Response("ok");
+  }
+  if (kind === "notice") {
+    const { data: n } = await db.from("notices").select("title, kind, approved").eq("id", id).single();
+    const { data: who } = await db.rpc("notice_targets", { n: id });
+    if (n) await send(key.private_key, (who || []).map(x => x.user_id), `${n.approved ? "Blood donation needed:" : "Notice waiting for approval:"} ${n.title}`, n.approved ? "/notices" : "/admin");
+    return new Response("ok");
+  }
   const { data: t } = await db.from("threads").select("requester_id, qty, listings(owner_id, title, type)").eq("id", thread).single();
   if (!t) return new Response("gone");
   const l = t.listings as unknown as { owner_id: string; title: string; type: string };
@@ -18,13 +40,9 @@ Deno.serve(async req => {
   const body = {
     pending: l.type === "sell" ? "Someone wants to buy" : "Someone reserved",
     cancelled: "Order cancelled:", accepted: "Your request was accepted:", declined: "Your request was declined:",
-    delivered: "Delivered. Tap Received to finish:", completed: "The buyer received", slip: "Transfer slip sent for", paid: "The seller received your payment for",
+    delivered: "Delivered. Tap Received to finish:", completed: "The buyer received", slip: "Transfer slip sent for", paid: "The seller received your payment for", boat: "Boat details added for",
   }[request as "pending"];
   if (!body) return new Response("skip");
-  const { data: subs } = await db.from("push_subs").select().in("user_id", who);
-  webpush.setVapidDetails("https://badhahi.vercel.app", PUBLIC_KEY, key.private_key);
-  const message = JSON.stringify({ title: "Badhahi", body: `${body} ${t.qty > 1 ? `${t.qty} × ` : ""}${l.title}`, url: `/messages/${thread}` });
-  await Promise.all((subs || []).map(s => webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, message)
-    .catch(async e => { if (e.statusCode === 404 || e.statusCode === 410) await db.from("push_subs").delete().eq("endpoint", s.endpoint); })));
+  await send(key.private_key, who, `${body} ${t.qty > 1 ? `${t.qty} × ` : ""}${l.title}`, `/messages/${thread}`);
   return new Response("ok");
 });

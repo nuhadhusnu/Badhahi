@@ -177,3 +177,11 @@ fieldset.alt legend{font-size:13px;color:var(--soft);padding:0 4px}
 .rules h2{margin:0 0 4px;font-size:17px}.rules ul{margin:0;padding-inline-start:20px}.rules li{margin:4px 0}
 .agree{display:flex;align-items:flex-start;gap:4px;margin:10px 0}.agree input{flex:none;margin-top:2px}.agree span{flex:1}.agree a{text-decoration:underline;color:var(--teal);font-weight:600}
 .twostep h2{margin:0 0 6px;font-size:18px}.twostep code{display:block;overflow-wrap:anywhere;background:var(--tint);border-radius:10px;padding:10px;font-size:15px}.twostep img{display:block;width:200px;max-width:100%;margin:8px auto;background:#fff}.twostep summary{min-height:44px;padding-top:10px}.twostep input{text-align:center;font-size:22px;letter-spacing:6px}
+/* Alerts, notices, ratings */
+.quick{display:flex;gap:8px;margin:10px 0}.quick a{flex:1;text-align:center;border:1px solid var(--edge);border-radius:10px;padding:9px 6px;text-decoration:none;font-size:13px;color:var(--ink)}
+.alertme{display:inline-block;margin:4px 0 8px;font-size:14px}
+.listrow{display:flex;align-items:center;gap:10px}.listrow span{flex:1}.listrow button{width:auto}
+.notice-card p{margin:6px 0}.notice-card b{display:block;margin:6px 0 2px}.notice-card .kind{display:inline-block;font-size:11px;font-weight:700;border-radius:7px;padding:2px 8px;background:var(--tint);color:var(--teal)}.notice-card .kind.blood{background:#fdecea;color:#b3261e}
+.stars{display:flex;gap:4px}.stars button{background:none;color:#c9a227;font-size:30px;padding:0;margin:0}
+.trust{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;background:var(--teal);color:#fff;font-size:10px;font-style:normal;margin-inline-start:4px;vertical-align:middle}
+.kinds{gap:14px;overflow-x:auto}.kinds button{flex:none}

@@ -35,6 +35,7 @@ export default function Admin() {
   const [msg, setMsg] = useState("");
   const [applying, setApplying] = useState(0);
   const [wanting, setWanting] = useState(0);
+  const [notices, setNotices] = useState<any[]>([]);
   useEffect(() => { if (ok) sb.from("pro_requests").select("user_id", { count: "exact", head: true }).eq("status", "pending").then(r => setWanting(r.count || 0)); }, [ok, users]);
   useEffect(() => { if (ok) sb.from("stores").select("id", { count: "exact", head: true }).eq("status", "pending").then(r => setApplying(r.count || 0)); }, [ok]);
 
@@ -43,6 +44,7 @@ export default function Admin() {
       sb.from("islands").select().order("name"), sb.from("app_settings").select().maybeSingle(),
       // No owner_id here, so incognito posters stay private while being checked.
       sb.from("listings").select("id,type,title,title_alt,note,note_alt,category,condition,price,wants,wants_alt,landmark,handover,island,anonymous,photos").eq("approved", false).order("created_at")]);
+    setNotices((await sb.from("notices").select("id,kind,title,body,island,phone,event_date").eq("approved", false).gt("expires_at", new Date().toISOString()).order("created_at")).data || []);
     const error = a.error || b.error || c.error || d.error || e.error || p.error;
     setPending(p.data || []);
     if (error) setMsg(`${error.message}. Have you run supabase/roles.sql?`);
@@ -129,16 +131,20 @@ export default function Admin() {
   if (ok === undefined) return <p>{msg || "Loading…"}</p>;
   if (!ok) return <p>Admins only.</p>;
   return <div className="admin"><h1>Admin</h1>
-    <div className="tabs">{TABS.map(t => <button key={t} aria-pressed={t === tab} onClick={() => setTab(t)}>{t}{t === "Approvals" && pending.length > 0 && ` (${pending.length})`}{t === "Stores" && applying > 0 && ` (${applying})`}{t === "Users" && wanting > 0 && ` (${wanting})`}</button>)}</div>
+    <div className="tabs">{TABS.map(t => <button key={t} aria-pressed={t === tab} onClick={() => setTab(t)}>{t}{t === "Approvals" && pending.length + notices.length > 0 && ` (${pending.length + notices.length})`}{t === "Stores" && applying > 0 && ` (${applying})`}{t === "Users" && wanting > 0 && ` (${wanting})`}</button>)}</div>
     <p role="status">{msg}</p>
     {backup ? <TwoStep setup onDone={() => { setBackup(false); setMsg("Backup authenticator added"); }} />
       : <button type="button" className="second" onClick={() => setBackup(true)}>Add a backup authenticator</button>}
 
     {tab === "Overview" && <><div className="stats">{Object.entries(stats).map(([k, v]) => <div className="box" key={k}><strong>{v}</strong><small>{k}</small></div>)}</div>
-      <button onClick={() => setTab("Approvals")}>Check waiting posts ({pending.length})</button>
+      <button onClick={() => setTab("Approvals")}>Check waiting posts ({pending.length + notices.length})</button>
       <button onClick={() => setTab("Reports")}>Review pending reports ({reports.length})</button></>}
 
-    {tab === "Approvals" && <>{!pending.length && <p>No posts waiting.</p>}{pending.map(p => <div className="box" key={p.id}>
+    {tab === "Approvals" && <>{!pending.length && !notices.length && <p>No posts waiting.</p>}{notices.map(n => <div className="box" key={n.id}>
+      <b dir="auto">{n.title}</b><small>{["Notice", n.kind, n.island, n.phone, n.event_date].filter(Boolean).join(" · ")}</small>{n.body && <p dir="auto">{n.body}</p>}
+      <div className="acts"><button onClick={() => run(sb.from("notices").update({ approved: true }).eq("id", n.id).select("id").single(), "Approved")}>Approve</button>
+        <button className="danger" onClick={() => ask(`Reject and delete "${n.title}"?`, () => sb.from("notices").delete().eq("id", n.id))}>Reject</button></div>
+    </div>)}{pending.map(p => <div className="box" key={p.id}>
       {p.photos.map((src: string) => <img className="preview" key={src} src={src} alt="" />)}<b dir="auto">{p.title}</b>{p.title_alt && <b dir="auto">{p.title_alt}</b>}
       <small>{[p.type, p.category, p.condition, p.price != null && `MVR ${p.price}`, p.island || "No island", p.anonymous && "Anonymous"].filter(Boolean).join(" · ")}</small>
       {[p.note, p.note_alt, p.wants && `Wants: ${p.wants}`, p.wants_alt && `Wants: ${p.wants_alt}`, p.landmark && `Pickup: ${p.landmark}`, p.handover].filter(Boolean).map(x => <p dir="auto" key={x}>{x}</p>)}

@@ -9,7 +9,7 @@ export default function Request({ t, done, contact }: { t: any; done: () => void
   const [err, setErr] = useState("");
   if (!t.request) return null;
   const act = async (a: string) => { const { error } = await sb.rpc("answer", { t: t.id, act: a }); if (error) setErr(error.message); else done(); };
-  const step = async (rpc: string) => { const { error } = await sb.rpc(rpc, { t: t.id }); if (error) setErr(error.message); else done(); };
+  const step = async (rpc: string) => { const { error } = await sb.rpc(rpc, { t: t.id }); if (error) setErr(error.message); else if (contact && rpc === "complete_order") location.assign(`/messages/${t.id}`); else done(); };
   const sold = t.type === "sell" && t.request === "accepted";
   const text = t.request === "pending" ? (t.i_own ? (t.type === "sell" ? "Wants to buy this" : "Wants to reserve this") : "Waiting for the owner to answer")
     : { accepted: "Request accepted", declined: "Request declined", cancelled: "Request cancelled", completed: "Order completed" }[t.request as "accepted"];
@@ -19,6 +19,7 @@ export default function Request({ t, done, contact }: { t: any; done: () => void
     : <button className={kind === "danger" ? "danger" : undefined} onClick={go}>{T(full)}</button>;
   return <div className={contact ? "box request slim" : "box request"}>
     <b>{t.i_own && <>{T(t.other)}: </>}{T(sold && t.delivered ? (t.i_own ? "Delivered. Waiting for the buyer to confirm." : "The seller has delivered this. Did you receive it?") : text)}{t.type === "sell" && ` (× ${t.qty ?? 1})`}</b>
+    {t.request === "pending" && <small>{T("Cancelled automatically if not answered in 24 hours.")}</small>}
     <div className={contact ? "actionbar" : "acts"}>
       {t.i_own && t.request === "pending" && <>{btn("yes", "Accept", () => act("accept"), "main")}{btn("no", "Decline", () => act("decline"), "danger")}</>}
       {sold && t.i_own && !t.delivered && btn("delivered", "Delivered", () => step("mark_delivered"), "main")}

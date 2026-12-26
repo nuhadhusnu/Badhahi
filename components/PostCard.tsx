@@ -17,7 +17,7 @@ export default function PostCard({ i, saved, toggle }: { i: any; saved: boolean;
     <Link href={`/listing/${i.id}`} className={`card ${i.status}`}>
       {i.photos[0] ? <img className="thumb" src={i.photos[0]} alt="" loading="lazy" /> : <Thumb category={i.category} />}
       <div className="info">
-        <div className="by"><small>{i.store_id && <StoreLogo src={i.store_logo} name={i.owner_name} size={20} />}<bdi>{i.anonymous ? T("Anonymous neighbor") : i.owner_name}</bdi></small>
+        <div className="by"><small>{i.store_id && <StoreLogo src={i.store_logo} name={i.owner_name} size={20} />}<bdi>{i.anonymous ? T("Anonymous neighbor") : i.owner_name}</bdi>{i.trusted && <i className="trust" title={T("Trusted neighbour")} aria-label={T("Trusted neighbour")}>✓</i>}</small>
           {drop > 0 ? <span className="kind off" dir="ltr">{drop}% OFF</span> : <span className={`kind ${i.type}`}>{T(i.type)}</span>}</div>
         <b dir="auto">{pick(i.title, i.title_alt)}</b>
         {i.type === "sell" && <div className="prices"><strong>MVR {i.price}</strong>{drop > 0 && <s>MVR {i.old_price}</s>}</div>}
