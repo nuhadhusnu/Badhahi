@@ -164,3 +164,13 @@ body{overflow-x:clip}
 button.altopen{background:none;border:1px dashed var(--teal);color:var(--teal);font-size:14px}
 fieldset.alt{border:1px dashed var(--edge);border-radius:12px;margin:6px 0;padding:4px 10px 6px}
 fieldset.alt legend{font-size:13px;color:var(--soft);padding:0 4px}
+/* Home banner: greeting, Maldives time and date, prayer times. Kept short so posts show sooner. */
+.hello.today{display:block;padding:8px 10px;border-radius:16px;position:relative}
+.hello .greet{display:block;padding-inline-end:56px}.hello.today b{font-size:14px;line-height:1.5}.today .greet small{display:block;font-size:12px}
+.today .greet .mascot{position:absolute;top:4px;inset-inline-end:10px;width:48px!important}.today .greet .mascot svg{width:100%;height:auto}
+.today .clock{font-size:22px;font-weight:800;margin-right:8px;font-variant-numeric:tabular-nums}[dir=rtl] .today .clock{margin-right:0;margin-left:8px}.today .when{padding-inline-end:56px;line-height:1.35}.today .date{display:inline-block;font-size:12px;font-weight:600}
+.prayers{margin-top:4px}.prayers>small{display:block;margin-bottom:3px;font-size:11px}
+.prayers ol{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;list-style:none;margin:0 -4px;padding:0}
+.prayers li{display:flex;flex-direction:column;align-items:center;min-width:0;background:rgba(255,255,255,.65);border-radius:8px;padding:2px 0}
+.prayers li span{font-size:10px;line-height:1.4;white-space:nowrap}.hello.today .prayers li b{font-size:12px;line-height:1.3;font-variant-numeric:tabular-nums}
+.prayers li.next{background:var(--teal);color:#fff}

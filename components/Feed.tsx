@@ -11,6 +11,7 @@ import Mascot from "@/components/Mascot";
 import InstallApp from "@/components/InstallApp";
 import CartLink from "@/components/CartLink";
 import PostCard from "@/components/PostCard";
+import Today from "@/components/Today";
 import { HeartIcon } from "@/components/Heart";
 import { useFavourites } from "@/lib/fav";
 
@@ -68,7 +69,7 @@ export default function Feed({ only }: { only?: string }) {
     return () => { document.removeEventListener("touchstart", start); document.removeEventListener("touchstart", more);
       document.removeEventListener("touchend", end); document.removeEventListener("touchcancel", stop); };
   });
-  useEffect(() => { const h = new Date().getHours(); setHi(h < 12 ? "Good morning!" : h < 17 ? "Good afternoon!" : "Good evening!");
+  useEffect(() => { const h = new Date(Date.now() + 5 * 36e5).getUTCHours(); setHi(h < 12 ? "Good morning!" : h < 17 ? "Good afternoon!" : "Good evening!");
     try { if (!only && !localStorage.getItem("seen") && !localStorage.getItem("lang")) location.replace("/welcome"); } catch {} }, [only]);
   useEffect(() => { try { setIsland(localStorage.getItem("island") || ""); } catch {} }, []);
   useEffect(() => { if (island && islands.length && !islands.some(x => x.name === island || `atoll:${x.atoll}` === island)) setIsland(""); }, [island, islands]);
@@ -98,8 +99,8 @@ export default function Feed({ only }: { only?: string }) {
     {!only && (own("announcement_bar") || s.announcement_bar) && <p className="notice" dir="auto">{own("announcement_bar") || s.announcement_bar}</p>}
     {!only && (s.home_banner_show ?? true) && <>
       <Slides images={lines(s.home_banner_image_url)} />
-      <div className="hello"><div><b dir="auto">{own("home_banner_title") || T(hi)}</b><small dir="auto">{own("home_banner_subtitle") || T("Let’s help each other today")}</small>
-        {s.home_banner_cta_text && link && <a className="banner-cta" href={link}>{own("home_banner_cta_text") || s.home_banner_cta_text}</a>}</div><Mascot /></div></>}
+      <div className="hello today"><div className="greet"><div><b dir="auto">{own("home_banner_title") || T(hi)}</b>{own("home_banner_subtitle") && <small dir="auto">{own("home_banner_subtitle")}</small>}
+        {s.home_banner_cta_text && link && <a className="banner-cta" href={link}>{own("home_banner_cta_text") || s.home_banner_cta_text}</a>}</div><Mascot /></div><Today island={island} /></div></>}
     <div className="filters">
     {!only && <div className="tabs">{TABS.map(t =>
       <button key={t} aria-pressed={t === tab} onClick={() => show(t)}>{T(t === "all" ? "All" : t === "sell" ? "Sell/Buy" : t)}</button>)}</div>}
