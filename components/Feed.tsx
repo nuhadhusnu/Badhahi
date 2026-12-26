@@ -12,6 +12,7 @@ import InstallApp from "@/components/InstallApp";
 import CartLink from "@/components/CartLink";
 import PostCard from "@/components/PostCard";
 import Today from "@/components/Today";
+import HomeNotices from "@/components/HomeNotices";
 import { HeartIcon } from "@/components/Heart";
 import { useFavourites } from "@/lib/fav";
 
@@ -101,7 +102,7 @@ export default function Feed({ only }: { only?: string }) {
       <Slides images={lines(s.home_banner_image_url)} />
       <div className="hello today"><div className="greet"><div><b dir="auto">{own("home_banner_title") || T(hi)}</b>{own("home_banner_subtitle") && <small dir="auto">{own("home_banner_subtitle")}</small>}
         {s.home_banner_cta_text && link && <a className="banner-cta" href={link}>{own("home_banner_cta_text") || s.home_banner_cta_text}</a>}</div><Mascot /></div><Today island={island} /></div></>}
-    {!only && <div className="quick"><Link href="/notices">📢 {T("Community notices")}</Link><Link href="/alerts">🔔 {T("My alerts")}</Link></div>}
+    {!only && <HomeNotices island={island} />}
     <div className="filters">
     {!only && <div className="tabs">{TABS.map(t =>
       <button key={t} aria-pressed={t === tab} onClick={() => show(t)}>{T(t === "all" ? "All" : t === "sell" ? "Sell/Buy" : t)}</button>)}</div>}
