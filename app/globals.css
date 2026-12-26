@@ -196,3 +196,4 @@ fieldset.alt legend{font-size:13px;color:var(--soft);padding:0 4px}
 .notebar .kind{flex:none;font-size:11px;font-weight:700;border-radius:7px;padding:1px 7px;background:var(--tint);color:var(--teal)}.notebar .kind.blood{background:#b3261e;color:#fff}
 .notebar small{flex:none;font-size:11px}
 .notebar .call{display:grid;place-items:center;width:32px;height:32px;flex:none;border-radius:50%;background:var(--tint);text-decoration:none}
+.twobtns{display:flex;gap:8px;margin:8px 0}.twobtns a{flex:1;display:flex;align-items:center;justify-content:center;min-height:52px;padding:6px 8px;border-radius:26px;text-decoration:none;font-size:14px;line-height:1.3;margin:0}
