@@ -6,6 +6,7 @@ import { useIslandName, useIslands } from "@/lib/islands";
 import { useCallback, useEffect, useState } from "react";
 import { sb, me } from "@/lib/sb";
 const KINDS = { blood: "Blood needed", lost: "Lost", found: "Found", event: "Event" } as const;
+const LASTS = [[6, "6 hours"], [24, "24 hours"], [72, "3 days"], [168, "7 days"], [720, "30 days"]] as const;
 export default function Notices() {
   const T = useT(), isle = useIslandName(), islands = useIslands();
   const [picked, setPicked] = useState("");   // the island or atoll chosen on Home
@@ -44,6 +45,9 @@ export default function Notices() {
       <textarea dir="auto" name="body" maxLength={1000} placeholder={T("Details")} />
       <div className="field"><span>{T("Island")}</span><Island value={island} onChange={setIsland} /></div>
       {kind === "event" && <label>{T("Event date")}<input type="date" name="event_date" required /></label>}
+      <label className="field"><span>{T("How long should it stay?")}</span><select name="hours" key={kind} defaultValue={kind === "event" ? "" : "24"}>
+        {kind === "event" && <option value="">{T("Until the event day ends")}</option>}
+        {LASTS.map(([h, v]) => <option key={h} value={h}>{T(v)}</option>)}</select></label>
       <input name="phone" type="tel" dir="ltr" maxLength={20} required={kind === "blood"} placeholder={T(kind === "blood" ? "Phone number" : "Phone number (optional)")} />
       <small>{T("Signed-in people can see this phone number.")}</small>
       <small>{T(kind === "blood" ? "It goes live at once and everyone is notified." : "It goes live at once.")}</small>
