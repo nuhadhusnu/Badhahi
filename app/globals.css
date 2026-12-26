@@ -202,3 +202,7 @@ fieldset.alt legend{font-size:13px;color:var(--soft);padding:0 4px}
 .blooddrop svg{display:block}.blooddrop em{position:absolute;top:8px;inset-inline-end:-4px;min-width:20px;height:20px;border-radius:10px;background:#fff;color:#b3261e;border:1px solid #b3261e;font-size:11px;font-style:normal;font-weight:700;display:grid;place-items:center;padding:0 4px}
 @keyframes drop-float{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-12px) rotate(4deg)}}
 @media (prefers-reduced-motion:reduce){.blooddrop{animation:none}}
+.blooddrop.pop{animation:none;filter:none}.blooddrop.pop svg,.blooddrop.pop em{animation:drop-pop .3s ease-out forwards}
+.blooddrop i{position:absolute;left:50%;top:60%;width:9px;height:9px;margin:-4px;border-radius:50%;background:#d32f2f;animation:drop-splash .45s ease-out forwards}
+@keyframes drop-pop{40%{transform:scale(1.45);opacity:1}100%{transform:scale(1.7);opacity:0}}
+@keyframes drop-splash{0%,20%{transform:rotate(var(--a)) translateY(0);opacity:0}30%{opacity:1}100%{transform:rotate(var(--a)) translateY(-46px) scale(.3);opacity:0}}
