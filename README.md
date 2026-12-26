@@ -23,6 +23,7 @@ Then run `supabase/banner-dhivehi.sql`, `supabase/security.sql` `supabase/roles.
 - `selling.sql`
 - `delivery.sql`
 - `offers.sql`
+- `sold.sql`
 
 ## Make yourself admin
 Sign in to the app once, then run in SQL Editor:

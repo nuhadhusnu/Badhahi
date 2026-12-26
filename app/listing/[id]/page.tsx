@@ -25,6 +25,8 @@ export default function Listing() {
   const [reqs, setReqs] = useState<any[]>([]);
   const [inCart, setInCart] = useState(false);
   const [n, setN] = useState(1);
+  const [sold, setSold] = useState(0);
+  useEffect(() => { sb.rpc("sold_count", { l: id }).then(r => setSold(Number(r.data) || 0)); }, [id]);
   const fav = useFavourites();
   const [writing, setWriting] = useState(false);
   useEffect(() => { sb.from("cart").select("listing_id").eq("listing_id", id).then(r => setInCart(!!r.data?.length)); }, [id]);
@@ -63,9 +65,9 @@ export default function Listing() {
     <h1>{l.title}</h1>
     <p className={l.status}><span className="status">{T(label(l.type, l.status))}</span></p>
     <p>{l.note}</p>
-    {[["From", l.store_id ? <Link key="s" href={`/store/${l.store_id}`}><Logo src={l.store_logo} name={l.owner_name} size={24} />{l.owner_name} ✓</Link> : l.anonymous ? T("Anonymous neighbor") : l.owner_name], ["Condition", T(l.condition || l.ask_tag)], ["Wants", l.wants], ["MVR", off(l) ? <span key="p" className="prices"><strong>{l.price}</strong><s>{l.old_price}</s><span className="kind off" dir="ltr">{off(l)}% OFF</span></span> : l.price], ["Pieces left", sell && (l.qty > 1 || l.mine) ? l.qty : null], ["Handover", l.handover?.split(" | ").map((x: string) => T(x)).join(" · ")], ["Island", isle(l.island)], ["Pickup", l.landmark], ["Return by", l.return_by]]
+    {[["From", l.store_id ? <Link key="s" href={`/store/${l.store_id}`}><Logo src={l.store_logo} name={l.owner_name} size={24} />{l.owner_name} ✓</Link> : l.anonymous ? T("Anonymous neighbor") : l.owner_name], ["Condition", T(l.condition || l.ask_tag)], ["Wants", l.wants], ["MVR", off(l) ? <span key="p" className="prices"><strong>{l.price}</strong><s>{l.old_price}</s><span className="kind off" dir="ltr">{off(l)}% OFF</span></span> : l.price], ["Pieces left", sell && (l.qty > 1 || l.mine) ? l.qty : null], ["Handover", l.handover?.split(" | ").map((x: string) => T(x)).join(" · ")], ["Sold", sold || null], ["Island", isle(l.island)], ["Pickup", l.landmark], ["Return by", l.return_by]]
       .map(([k, v]) => v != null && v !== "" && <div className="row" key={k}><span>{T(k)}</span><span>{v}</span></div>)}
-    {reqs.filter(r => l.mine ? r.request === "pending" || r.request === "accepted" && (l.type === "sell" || l.status === "reserved") : true).map(r => <Request key={r.id} t={r} contact done={() => location.reload()} />)}
+    {reqs.filter(r => l.mine ? r.request === "pending" || r.request === "accepted" && (l.type === "sell" || l.status === "reserved") : r.request !== "completed" && r.request !== "cancelled").map(r => <Request key={r.id} t={r} contact done={() => location.reload()} />)}
     {l.approved === false && <p className="notice">{T("Waiting for approval")}</p>}
     {canHold && sell && l.qty > 1 && <div className="stepper"><span>{T("How many?")}</span>
         <button type="button" aria-label="Less" disabled={count <= 1} onClick={() => setN(count - 1)}>−</button>
