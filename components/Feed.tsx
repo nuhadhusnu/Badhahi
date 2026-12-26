@@ -2,7 +2,7 @@
 import Slides from "@/components/Slides";
 import { Logo, useSettings, safeLink, lines } from "@/lib/settings";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { sb } from "@/lib/sb";
 import { useT, useLang, LangButton } from "@/lib/i18n";
 import Island from "@/components/Island";
@@ -14,11 +14,15 @@ import PostCard from "@/components/PostCard";
 import { HeartIcon } from "@/components/Heart";
 import { useFavourites } from "@/lib/fav";
 
+const TABS = ["all","give","sell","ask","swap"];
+
 export default function Feed({ only }: { only?: string }) {
   const T = useT();
   const islands = useIslands();
   const fav = useFavourites();
   const [tab, setTab] = useState(only || "all");
+  const [slide, setSlide] = useState("");
+  const results = useRef<HTMLDivElement>(null);
   const [items, setItems] = useState<any[] | null>(null);
   const s = useSettings();
   const dv = useLang() === "dv";
@@ -30,6 +34,40 @@ export default function Feed({ only }: { only?: string }) {
   const [search, setSearch] = useState("");
   const [island, setIsland] = useState("");
   const [hi, setHi] = useState("Good evening!");
+  // Change section, and if you had scrolled down, start the new list right under the filters.
+  const show = (next: string) => {
+    if (next === tab) return;
+    const list = results.current, bar = list?.previousElementSibling;
+    if (list && bar) { const gap = list.getBoundingClientRect().top - bar.getBoundingClientRect().bottom; if (gap < 0) window.scrollBy(0, gap); }
+    // The new list comes in from the side you are moving towards; in Dhivehi the order runs right to left.
+    setSlide((TABS.indexOf(next) > TABS.indexOf(tab)) !== dv ? "from-right" : "from-left");
+    setTab(next);
+  };
+  // Swipe left or right anywhere on Home to move to the neighbouring section.
+  useEffect(() => {
+    if (only) return;
+    let x = 0, y = 0, on = false;
+    const start = (e: TouchEvent) => {
+      // The photo banner and the island list have their own finger movements.
+      on = e.touches.length === 1 && !(e.target as Element).closest?.(".slides, .picker, input, nav");
+      if (on) { x = e.touches[0].clientX; y = e.touches[0].clientY; }
+    };
+    const end = (e: TouchEvent) => {
+      if (!on || e.touches.length) return;
+      const dx = e.changedTouches[0].clientX - x, dy = e.changedTouches[0].clientY - y;
+      if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.7) return;
+      const next = TABS[TABS.indexOf(tab) + ((dx < 0) !== dv ? 1 : -1)];
+      if (next) show(next);
+    };
+    const stop = () => { on = false; };
+    const more = (e: TouchEvent) => { if (e.touches.length > 1) on = false; };
+    document.addEventListener("touchstart", start, { passive: true });
+    document.addEventListener("touchstart", more, { passive: true });
+    document.addEventListener("touchend", end);
+    document.addEventListener("touchcancel", stop);
+    return () => { document.removeEventListener("touchstart", start); document.removeEventListener("touchstart", more);
+      document.removeEventListener("touchend", end); document.removeEventListener("touchcancel", stop); };
+  });
   useEffect(() => { const h = new Date().getHours(); setHi(h < 12 ? "Good morning!" : h < 17 ? "Good afternoon!" : "Good evening!");
     try { if (!only && !localStorage.getItem("seen") && !localStorage.getItem("lang")) location.replace("/welcome"); } catch {} }, [only]);
   useEffect(() => { try { setIsland(localStorage.getItem("island") || ""); } catch {} }, []);
@@ -63,8 +101,8 @@ export default function Feed({ only }: { only?: string }) {
       <div className="hello"><div><b dir="auto">{own("home_banner_title") || T(hi)}</b><small dir="auto">{own("home_banner_subtitle") || T("Let’s help each other today")}</small>
         {s.home_banner_cta_text && link && <a className="banner-cta" href={link}>{own("home_banner_cta_text") || s.home_banner_cta_text}</a>}</div><Mascot /></div></>}
     <div className="filters">
-    {!only && <div className="tabs">{["all","give","sell","ask","swap"].map(t =>
-      <button key={t} aria-pressed={t === tab} onClick={() => setTab(t)}>{T(t === "all" ? "All" : t === "sell" ? "Sell/Buy" : t)}</button>)}</div>}
+    {!only && <div className="tabs">{TABS.map(t =>
+      <button key={t} aria-pressed={t === tab} onClick={() => show(t)}>{T(t === "all" ? "All" : t === "sell" ? "Sell/Buy" : t)}</button>)}</div>}
     <div className="findbar">
       <input type="search" dir="auto" value={search} onChange={e => setSearch(e.target.value)} placeholder={T("Search items...")} aria-label={T("Search items...")} />
       <div className={island ? "pin chosen" : "pin"}>
@@ -72,8 +110,10 @@ export default function Feed({ only }: { only?: string }) {
       </div>
     </div>
     </div>
-    {err && <div className="notice" role="alert"><p>{T("Could not load posts. Check your internet and try again.")}</p><button type="button" onClick={() => setTries(n => n + 1)}>{T("Try again")}</button></div>}
-    {!items ? <p>{T("Loading…")}</p> : !items.length && !err && <p>{T(search ? "No items found" : "Nothing here yet. Tap + to post the first one.")}</p>}
-    <div className="feed">{items?.map(i => <PostCard key={i.id} i={i} saved={!!fav.ids?.includes(i.id)} toggle={() => fav.toggle(i.id)} />)}</div>
+    <div ref={results} key={tab} className={only ? undefined : `results ${slide}`}>
+      {err && <div className="notice" role="alert"><p>{T("Could not load posts. Check your internet and try again.")}</p><button type="button" onClick={() => setTries(n => n + 1)}>{T("Try again")}</button></div>}
+      {!items ? <p>{T("Loading…")}</p> : !items.length && !err && <p>{T(search ? "No items found" : "Nothing here yet. Tap + to post the first one.")}</p>}
+      <div className="feed">{items?.map(i => <PostCard key={i.id} i={i} saved={!!fav.ids?.includes(i.id)} toggle={() => fav.toggle(i.id)} />)}</div>
+    </div>
   </>;
 }

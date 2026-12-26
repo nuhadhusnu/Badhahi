@@ -155,3 +155,8 @@ button.heart.on{color:#d6336c}button.heart.on svg{fill:currentColor}
 .slim .actionbar .act i{width:30px;height:30px}
 .slim .actionbar .act svg{width:16px;height:16px}
 .slim>p{flex-basis:100%;margin:0}
+/* Swiping between Home sections. The height keeps your place while the next list loads. */
+.results{min-height:75vh}
+@media (prefers-reduced-motion:no-preference){.results.from-right{animation:from-right .22s ease-out}.results.from-left{animation:from-left .22s ease-out}}
+@keyframes from-right{from{transform:translateX(36px);opacity:0}}@keyframes from-left{from{transform:translateX(-36px);opacity:0}}
+body{overflow-x:clip}
