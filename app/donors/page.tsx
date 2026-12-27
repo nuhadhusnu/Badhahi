@@ -64,9 +64,9 @@ export default function Donors() {
   const points = board.find(b => b.mine)?.points || 0;
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "Indian/Maldives" });
 
-  if (uid === null) return <><Bar title="Blood donors" /><p>{T("Sign in to see and join the donor list.")}</p><Link className="cta" href="/login">{T("Sign in")}</Link></>;
+  if (uid === null) return <div className="bloodred"><Bar title="Blood donors" /><p>{T("Sign in to see and join the donor list.")}</p><Link className="cta" href="/login">{T("Sign in")}</Link></div>;
   if (!uid) return <Bar title="Blood donors" />;
-  return <><Bar title="Blood donors" />
+  return <div className="bloodred"><Bar title="Blood donors" />
     {mine && !editing ? <div className="box">
       <b><bdi dir="ltr">{mine.blood}</bdi> · <bdi>{mine.name}</bdi></b>
       <div><DonorBadge big shield={!!list.find(d => d.mine)?.shield} crown={!!list.find(d => d.mine)?.crown} /></div>
@@ -114,5 +114,5 @@ export default function Donors() {
         <strong>{b.points}</strong>
       </div>)}
     </>}
-  </>;
+  </div>;
 }

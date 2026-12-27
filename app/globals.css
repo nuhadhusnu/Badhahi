@@ -215,3 +215,8 @@ fieldset.alt legend{font-size:13px;color:var(--soft);padding:0 4px}
 .herotag{align-self:flex-start;display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;line-height:1.6;padding:1px 9px;border-radius:12px;margin:2px 0}
 .herotag{background:#fbe9e7;color:#b3261e}
 .donorshield{align-self:flex-start;width:40px;height:45px;margin:3px 0}.donorshield.big{width:96px;height:auto;margin:6px 0}.donorshield{height:auto}
+/* Everything about giving blood is red */
+.bloodred,.plain{display:contents}
+.bloodred,.bloodform{--teal:#b3261e;--tint:#fbe9e7}
+.bloodred .donor .call{background:#fbe9e7}
+.cta.second.bloodbtn{background:#fbe9e7;color:#b3261e}

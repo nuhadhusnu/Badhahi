@@ -37,7 +37,7 @@ export default function Profile() {
     <Island value={p.island} onChange={v => { setP({ ...p, island: v }); sb.from("profiles").update({ island: v }).eq("id", p.id).then(); }} />
     <Notify />
     <div className="twobtns"><Link className="cta second" href="/alerts">🔔 {T("My alerts")}</Link><Link className="cta second" href="/notices">📢 {T("Community notices")}</Link></div>
-    <Link className="cta second" href="/donors">🩸 {T("Blood donors")}</Link>
+    <Link className="cta second bloodbtn" href="/donors">🩸 {T("Blood donors")}</Link>
     <BankAccount />
     {admin && <Link href="/admin">Admin</Link>}
     <input dir="auto" maxLength={120} defaultValue={p.landmark || ""} placeholder={T("Default landmark")} onBlur={e => sb.from("profiles").update({ landmark: e.target.value }).eq("id", p.id).then()} />

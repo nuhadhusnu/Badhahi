@@ -39,8 +39,8 @@ export default function Notices() {
     if (error) return setErr(/phone/.test(error.message) ? "Check the phone number." : error.message);
     setAdding(false); load();
   }
-  return <><Bar title="Community notices" />
-    {!adding ? <button type="button" onClick={() => setAdding(true)}>+ {T("Add a notice")}</button> : <form className="box" onSubmit={add}>
+  return <div className={tab === "blood" ? "bloodred" : "plain"}><Bar title="Community notices" />
+    {!adding ? <button type="button" onClick={() => setAdding(true)}>+ {T("Add a notice")}</button> : <form className={kind === "blood" ? "box bloodform" : "box"} onSubmit={add}>
       <div className="chips">{Object.entries(KINDS).map(([k, v]) => <label key={k}><input type="radio" checked={kind === k} onChange={() => setKind(k)} />{T(v)}</label>)}</div>
       {kind === "blood" && <label className="field"><span>{T("Blood type needed")}</span><select name="blood_type" required defaultValue=""><option value="" disabled>{T("Choose")}</option>{BLOOD.map(b => <option key={b}>{b}</option>)}</select></label>}
       <input dir="auto" name="title" maxLength={100} required placeholder={T(kind === "blood" ? "e.g. O+ blood needed at the health centre" : "Title")} />
@@ -57,7 +57,7 @@ export default function Notices() {
       <button type="button" className="second" onClick={() => setAdding(false)}>{T("Cancel")}</button>
       <p>{T(err)}</p>
     </form>}
-    <Link className="cta second" href="/donors">🩸 {T("Blood donors")}</Link>
+    <Link className="cta second bloodbtn" href="/donors">🩸 {T("Blood donors")}</Link>
     <div className="tabs kinds">{["all", ...Object.keys(KINDS)].map(k => <button type="button" key={k} aria-pressed={k === tab} onClick={() => setTab(k)}>{T(k === "all" ? "All" : KINDS[k as "lost"])}</button>)}</div>
     {shown && !shown.length && <p>{T("No notices yet.")}</p>}
     {shown?.map(n => <div className="box notice-card" key={n.id}>
@@ -69,5 +69,4 @@ export default function Notices() {
       {n.phone && <a className="banner-cta" dir="ltr" href={`tel:${n.phone.replace(/ /g, "")}`}>📞 {n.phone}</a>}
       {(n.mine || admin) && <button type="button" className="second" onClick={async () => { if (confirm(T("Delete this notice?"))) { await sb.from("notices").delete().eq("id", n.id); load(); } }}>{T("Delete")}</button>}
     </div>)}
-  </>;
-}
+  </div>;}
