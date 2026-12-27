@@ -41,3 +41,4 @@ export async function sendDoc(uid: string, file: File) {
   if (error) throw uploadError(error);
   return path;
 }
+export const BLOOD = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];

@@ -18,15 +18,17 @@ const HEADINGS = { blood: "Blood needed", lost: "Lost", found: "Found", event: "
 
 // A community notice goes to every registered phone, and by email once an email service is set up.
 async function announce(privateKey: string, id: string) {
-  const { data: n } = await db.from("notices").select("title, body, kind, island, phone").eq("id", id).single();
+  const { data: n } = await db.from("notices").select("title, body, kind, island, phone, blood_type").eq("id", id).single();
   if (!n) return;
   const heading = `${HEADINGS[n.kind as "blood"]}${n.island ? ` · ${n.island}` : ""}`;
   webpush.setVapidDetails("https://badhahi.vercel.app", PUBLIC_KEY, privateKey);
   const message = JSON.stringify({ title: heading, body: n.title, url: n.kind === "blood" ? "/notices?kind=blood" : "/notices" });
+  // Donors of the type needed get their own message.
+  const special = JSON.stringify({ title: `🩸 Your blood type ${n.blood_type} is needed`, body: `${n.title}${n.island ? ` · ${n.island}` : ""}`, url: "/notices?kind=blood" });
   for (let from = 0; ; from += 500) {
     const { data: phones } = await db.rpc("notice_phones", { n: id }).range(from, from + 499);
-    await Promise.all((phones || []).map((s: { endpoint: string; p256dh: string; auth: string }) =>
-      webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, message, { urgency: "high", TTL: 86400 })
+    await Promise.all((phones || []).map((s: { endpoint: string; p256dh: string; auth: string; match: boolean }) =>
+      webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, s.match ? special : message, { urgency: "high", TTL: 86400 })
         .catch(async e => { if (e.statusCode === 404 || e.statusCode === 410) await db.from("push_subs").delete().eq("endpoint", s.endpoint); })));
     if ((phones?.length || 0) < 500) break;
   }

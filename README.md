@@ -32,6 +32,7 @@ Then run `supabase/banner-dhivehi.sql`, `supabase/security.sql` `supabase/roles.
 - `notices-open.sql`, then redeploy `functions/notify`. For notice emails add the secrets `BREVO_API_KEY` and `MAIL_FROM`
 - `notices-blood.sql`
 - `notices-duration.sql`
+- `donors.sql`, then redeploy `functions/notify`
 
 ## Make yourself admin
 Sign in to the app once, then run in SQL Editor:

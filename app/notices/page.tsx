@@ -4,7 +4,8 @@ import Island from "@/components/Island";
 import { useT } from "@/lib/i18n";
 import { useIslandName, useIslands } from "@/lib/islands";
 import { useCallback, useEffect, useState } from "react";
-import { sb, me } from "@/lib/sb";
+import { sb, me, BLOOD } from "@/lib/sb";
+import Link from "next/link";
 const KINDS = { blood: "Blood needed", lost: "Lost", found: "Found", event: "Event" } as const;
 const LASTS = [[6, "6 hours"], [24, "24 hours"], [72, "3 days"], [168, "7 days"], [720, "30 days"]] as const;
 export default function Notices() {
@@ -41,6 +42,7 @@ export default function Notices() {
   return <><Bar title="Community notices" />
     {!adding ? <button type="button" onClick={() => setAdding(true)}>+ {T("Add a notice")}</button> : <form className="box" onSubmit={add}>
       <div className="chips">{Object.entries(KINDS).map(([k, v]) => <label key={k}><input type="radio" checked={kind === k} onChange={() => setKind(k)} />{T(v)}</label>)}</div>
+      {kind === "blood" && <label className="field"><span>{T("Blood type needed")}</span><select name="blood_type" required defaultValue=""><option value="" disabled>{T("Choose")}</option>{BLOOD.map(b => <option key={b}>{b}</option>)}</select></label>}
       <input dir="auto" name="title" maxLength={100} required placeholder={T(kind === "blood" ? "e.g. O+ blood needed at the health centre" : "Title")} />
       <textarea dir="auto" name="body" maxLength={1000} placeholder={T("Details")} />
       <div className="field"><span>{T("Island")}</span><Island value={island} onChange={setIsland} /></div>
@@ -55,10 +57,11 @@ export default function Notices() {
       <button type="button" className="second" onClick={() => setAdding(false)}>{T("Cancel")}</button>
       <p>{T(err)}</p>
     </form>}
+    <Link className="cta second" href="/donors">🩸 {T("Blood donors")}</Link>
     <div className="tabs kinds">{["all", ...Object.keys(KINDS)].map(k => <button type="button" key={k} aria-pressed={k === tab} onClick={() => setTab(k)}>{T(k === "all" ? "All" : KINDS[k as "lost"])}</button>)}</div>
     {shown && !shown.length && <p>{T("No notices yet.")}</p>}
     {shown?.map(n => <div className="box notice-card" key={n.id}>
-      <span className={`kind ${n.kind}`}>{T(KINDS[n.kind as "lost"])}</span>
+      <span className={`kind ${n.kind}`}>{T(KINDS[n.kind as "lost"])}{n.blood_type && <> · <bdi dir="ltr">{n.blood_type}</bdi></>}</span>
       <b dir="auto">{n.title}</b>
       {n.body && <p dir="auto">{n.body}</p>}
       <small><bdi>{isle(n.island)}</bdi> · <bdi>{n.owner_name}</bdi>{n.event_date && <> · <bdi dir="ltr">{n.event_date}</bdi></>}</small>

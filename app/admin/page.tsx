@@ -1,5 +1,6 @@
 "use client";
 import { lines } from "@/lib/settings";
+import DonorAdmin from "@/components/DonorAdmin";
 import ProAdmin from "@/components/ProAdmin";
 import StoreAdmin from "@/components/StoreAdmin";
 import TwoStep from "@/components/TwoStep";
@@ -7,7 +8,7 @@ import { ATOLLS, findIslands, type Isle } from "@/lib/islands";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { sb, me, CATS } from "@/lib/sb";
-const TABS = ["Overview","Approvals","Notices","Stores","Users","Posts","Reports","Islands","Branding & Home"];
+const TABS = ["Overview","Approvals","Notices","Donors","Stores","Users","Posts","Reports","Islands","Branding & Home"];
 const COLS = "id,title,note,category,island,status,hidden,anonymous,photos,approved,title_alt,note_alt";
 const FIELDS = [["home_banner_title","Banner title"],["home_banner_subtitle","Banner subtitle"],["home_banner_cta_text","Button text"],["home_banner_cta_link","Button link (/post or https://…)"],["announcement_bar","Announcement bar"],["home_banner_title_dv","Banner title (Dhivehi)"],["home_banner_subtitle_dv","Banner subtitle (Dhivehi)"],["home_banner_cta_text_dv","Button text (Dhivehi)"],["announcement_bar_dv","Announcement bar (Dhivehi)"]];
 
@@ -160,6 +161,8 @@ export default function Admin() {
       <div className="acts"><button className="danger" onClick={() => ask(`Delete "${n.title}"?`, () => sb.from("notices").delete().eq("id", n.id))}>Delete</button>
         <button className="danger" onClick={() => ask(`Delete this notice and block ${n.owner_name}?`, () => removeAndBlock(n.id))}>Delete and block</button></div>
     </div>)}</>}
+
+    {tab === "Donors" && <DonorAdmin />}
 
     {tab === "Stores" && <StoreAdmin onCount={setApplying} />}
 
