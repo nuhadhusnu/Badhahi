@@ -20,7 +20,7 @@ export default function PostCard({ i, saved, toggle }: { i: any; saved: boolean;
         <div className="by"><small>{i.store_id && <StoreLogo src={i.store_logo} name={i.owner_name} size={20} />}<bdi>{i.anonymous ? T("Anonymous neighbor") : i.owner_name}</bdi>{i.trusted && <i className="trust" title={T("Trusted neighbour")} aria-label={T("Trusted neighbour")}>✓</i>}</small>
           {drop > 0 ? <span className="kind off" dir="ltr">{drop}% OFF</span> : <span className={`kind ${i.type}`}>{T(i.type)}</span>}</div>
         <b dir="auto">{pick(i.title, i.title_alt)}</b>
-        {i.type === "sell" && <div className="prices"><strong>MVR {i.price}</strong>{drop > 0 && <s>MVR {i.old_price}</s>}</div>}
+        {i.type === "sell" && <div className="prices"><strong>MVR {i.price}</strong>{drop > 0 && <s>MVR {i.old_price}</s>}{i.condition === "Brand new" && <span className="newtag">{T("New")}</span>}</div>}
         {i.type === "swap" && <small>{T("Wants")}: <bdi>{pick(i.wants, i.wants_alt)}</bdi></small>}
         <small><bdi>{isle(i.island)}</bdi>{i.type === "sell" && i.qty > 1 && <>{i.island ? " · " : ""}{i.qty} {T("pieces left")}</>}</small>
         {i.status !== "open" && <span className="status">{T(label(i.type, i.status))}</span>}

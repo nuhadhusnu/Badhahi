@@ -43,7 +43,7 @@ export default function Edit() {
     <Alt type={l.type} post={l} />
     <label>{T("Category")}<select name="category" defaultValue={l.category}>{CATS.map(c => <option key={c} value={c}>{T(c)}</option>)}</select></label>
     <div className="field"><span>{T("Island")}</span><Island value={island || l.island || ""} onChange={setIsland} /></div>
-    {l.type !== "ask" && <label>{T("Condition")}<select name="condition" defaultValue={l.condition || "Good"}>{["Like new","Good","Needs minor fix"].map(c => <option key={c} value={c}>{T(c)}</option>)}</select></label>}
+    {l.type !== "ask" && <label>{T("Condition")}<select name="condition" defaultValue={l.condition || "Good"}>{[...(l.type === "sell" && l.in_store ? ["Brand new"] : []), "Like new","Good","Needs minor fix"].map(c => <option key={c} value={c}>{T(c)}</option>)}</select></label>}
     {l.type === "ask" && <label>{T("Description")}<textarea dir="auto" name="note" maxLength={1000} defaultValue={l.note || ""} /></label>}
     {l.type === "swap" && input("wants", "Looking for", { required: true, maxLength: 200 })}
     {l.type === "sell" && input("price", "Price each (MVR)", { type: "number", min: 0, step: "0.01", required: true })}

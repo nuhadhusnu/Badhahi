@@ -33,6 +33,7 @@ Then run `supabase/banner-dhivehi.sql`, `supabase/security.sql` `supabase/roles.
 - `notices-blood.sql`
 - `notices-duration.sql`
 - `donors.sql`, then redeploy `functions/notify`
+- `store-new.sql`
 
 ## Make yourself admin
 Sign in to the app once, then run in SQL Editor:

@@ -56,7 +56,7 @@ export default function Post() {
     <a href={`/listing/${id}`}>{T("View your post")}</a></>;
   if (!type) return <div className="sheet"><div className="hello"><h1>{T("What would you like to do?")}</h1><Mascot /></div>
     {[["give","Share for free","🎁"],["sell","Sell/Buy used items","🛍️"],["ask","Looking for something?","❓"],["swap","Exchange items","🔁"]].map(([t, d, e]) =>
-      <button key={t} onClick={() => setType(t)}><i aria-hidden>{e}</i><span><b>{T(t)}</b><small>{T(d)}</small></span></button>)}
+      <button key={t} onClick={() => setType(t)}><i aria-hidden>{e}</i><span><b>{T(t)}</b><small>{T(t === "sell" && store ? "Sell new and used items" : d)}</small></span></button>)}
     <button className="quiet" onClick={() => history.back()}>{T("Cancel")}</button></div>;
   const needAccount = type === "sell" && !!accounts && !accounts.some(forStore => !forStore || (!!store && inStore));
   return <form className={anon && (type === "give" || type === "ask") ? "night" : ""} onSubmit={submit}>
@@ -69,7 +69,7 @@ export default function Post() {
     <Alt type={type} />
     <select name="category">{CATS.map(c => <option key={c} value={c}>{T(c)}</option>)}</select>
     <div className="field"><span>{T("Island")}</span><Island value={island} onChange={setIsland} /></div>
-    {type !== "ask" && <select name="condition"><option value="Like new">{T("Like new")}</option><option value="Good">{T("Good")}</option><option value="Needs minor fix">{T("Needs minor fix")}</option></select>}
+    {type !== "ask" && <select name="condition" key={type === "sell" && store && inStore ? "store" : "own"}>{type === "sell" && store && inStore && <option value="Brand new">{T("Brand new")}</option>}<option value="Like new">{T("Like new")}</option><option value="Good">{T("Good")}</option><option value="Needs minor fix">{T("Needs minor fix")}</option></select>}
     {type === "ask" && <><div className="chips">{["Gift Needed","Borrow","Swap Offer"].map((v, n) => <label key={v}><input type="radio" name="ask_tag" value={v} defaultChecked={!n} />{T(v)}</label>)}</div>
       <textarea dir="auto" name="note" maxLength={1000} placeholder={T("How urgent, and for how long?")} />
       <label>{T("Return by (if borrowing)")}<input type="date" name="return_by" /></label></>}

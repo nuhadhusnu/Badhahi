@@ -220,3 +220,4 @@ fieldset.alt legend{font-size:13px;color:var(--soft);padding:0 4px}
 .bloodred,.bloodform{--teal:#b3261e;--tint:#fbe9e7}
 .bloodred .donor .call{background:#fbe9e7}
 .cta.second.bloodbtn{background:#fbe9e7;color:#b3261e}
+.newtag{background:#e4f2f1;color:var(--teal);font-size:11px;font-weight:700;padding:1px 8px;border-radius:10px;align-self:center}
