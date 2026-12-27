@@ -7,7 +7,7 @@ import TwoStep from "@/components/TwoStep";
 import { ATOLLS, findIslands, type Isle } from "@/lib/islands";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { sb, me, CATS } from "@/lib/sb";
+import { sb, me, CATS, shrinkBanner } from "@/lib/sb";
 const TABS = ["Overview","Approvals","Notices","Donors","Stores","Users","Posts","Reports","Islands","Branding & Home"];
 const COLS = "id,title,note,category,island,status,hidden,anonymous,photos,approved,title_alt,note_alt";
 const FIELDS = [["home_banner_title","Banner title"],["home_banner_subtitle","Banner subtitle"],["home_banner_cta_text","Button text"],["home_banner_cta_link","Button link (/post or https://…)"],["announcement_bar","Announcement bar"],["home_banner_title_dv","Banner title (Dhivehi)"],["home_banner_subtitle_dv","Banner subtitle (Dhivehi)"],["home_banner_cta_text_dv","Button text (Dhivehi)"],["announcement_bar_dv","Announcement bar (Dhivehi)"]];
@@ -103,8 +103,9 @@ export default function Admin() {
   const saveSettings = (patch: object) => run(sb.from("app_settings").update(patch).eq("id", 1).select("id").single());
   async function uploadImage(field: string, file?: File) {
     if (!file) return;
-    const path = `${crypto.randomUUID()}.${file.type.split("/")[1]}`;
-    const { error } = await sb.storage.from("branding").upload(path, file);
+    const blob = field === "logo_url" ? file : await shrinkBanner(file);   // the logo may be see-through, so it stays as it is
+    const path = `${crypto.randomUUID()}.${blob.type.split("/")[1]}`;
+    const { error } = await sb.storage.from("branding").upload(path, blob);
     if (error) return setMsg(error.message);
     saveSettings({ ...s, [field]: sb.storage.from("branding").getPublicUrl(path).data.publicUrl });
   }
@@ -119,8 +120,9 @@ export default function Admin() {
     setMsg("Uploading…");
     const urls: string[] = [];
     for (const file of files) {
-      const path = `${crypto.randomUUID()}.${file.type.split("/")[1]}`;
-      const { error } = await sb.storage.from("branding").upload(path, file);
+      const blob = await shrinkBanner(file);
+      const path = `${crypto.randomUUID()}.${blob.type.split("/")[1]}`;
+      const { error } = await sb.storage.from("branding").upload(path, blob);
       if (error) { setMsg(`${file.name}: ${error.message}`); break; }
       urls.push(sb.storage.from("branding").getPublicUrl(path).data.publicUrl);
     }

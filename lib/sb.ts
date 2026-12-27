@@ -13,19 +13,25 @@ export async function me() {
   return data.user.id;
 }
 // Redrawing on a canvas strips GPS and camera metadata, which protects anonymous givers.
-export async function shrink(file: File) {
+export async function shrink(file: File, max = 1400, quality = 0.8) {
   const img = await createImageBitmap(file);
-  const k = Math.min(1, 1400 / Math.max(img.width, img.height));
+  const k = Math.min(1, max / Math.max(img.width, img.height));
   const c = document.createElement("canvas");
   c.width = img.width * k; c.height = img.height * k;
   const g = c.getContext("2d")!;
+  g.imageSmoothingQuality = "high";
   g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
   g.drawImage(img, 0, 0, c.width, c.height);
-  const blob = await new Promise<Blob>(r => c.toBlob(b => r(b!), "image/jpeg", 0.8));
+  const blob = await new Promise<Blob>(r => c.toBlob(b => r(b!), "image/jpeg", quality));
   return blob;
 }
 // The database refuses an upload over the daily limit; say so in plain words.
 export const uploadError = (e: { message: string }) => /row-level security/i.test(e.message) ? new Error("Upload limit reached for today. Try again tomorrow.") : e;
+// Banners are seen full width on every visit: sharp on any phone, but far lighter. The original is kept if it is already smaller.
+export async function shrinkBanner(file: File): Promise<Blob> {
+  const small = await shrink(file, 1600, 0.88);
+  return small.size < file.size ? small : file;
+}
 export async function upload(file: File) {
   const blob = await shrink(file);
   const path = `${crypto.randomUUID()}.jpg`;
