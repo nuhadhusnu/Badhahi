@@ -16,7 +16,7 @@ import HomeNotices from "@/components/HomeNotices";
 import { HeartIcon } from "@/components/Heart";
 import { useFavourites } from "@/lib/fav";
 
-const TABS = ["all","give","sell","homemade","ask","swap"];
+const TABS = ["all","give","sell","ask","swap"];
 
 export default function Feed({ only }: { only?: string }) {
   const T = useT();
@@ -45,15 +45,13 @@ export default function Feed({ only }: { only?: string }) {
     setSlide((TABS.indexOf(next) > TABS.indexOf(tab)) !== dv ? "from-right" : "from-left");
     setTab(next);
   };
-  // Keep the chosen section visible when the row of sections is wider than the screen.
-  useEffect(() => { document.querySelector('.filters .tabs [aria-pressed="true"]')?.scrollIntoView({ block: "nearest", inline: "nearest" }); }, [tab]);
   // Swipe left or right anywhere on Home to move to the neighbouring section.
   useEffect(() => {
     if (only) return;
     let x = 0, y = 0, on = false;
     const start = (e: TouchEvent) => {
       // The photo banner and the island list have their own finger movements.
-      on = e.touches.length === 1 && !(e.target as Element).closest?.(".slides, .picker, .filters .tabs, input, nav");
+      on = e.touches.length === 1 && !(e.target as Element).closest?.(".slides, .picker, input, nav");
       if (on) { x = e.touches[0].clientX; y = e.touches[0].clientY; }
     };
     const end = (e: TouchEvent) => {
@@ -83,9 +81,7 @@ export default function Feed({ only }: { only?: string }) {
     if (atoll && !islands.length) return; // wait for the island list
     let stale = false;
     let q = sb.from("feed").select();
-    if (tab === "homemade") q = q.eq("homemade", true);
-    else if (tab !== "all") q = q.eq("type", tab);
-    if (tab === "sell") q = q.eq("homemade", false);
+    if (tab !== "all") q = q.eq("type", tab);
     if (atoll) q = q.in("island", islands.filter(x => x.atoll === atoll).map(x => x.name));
     else if (island) q = q.eq("island", island);
     // Drop characters that have a meaning in the filter syntax.
@@ -109,7 +105,7 @@ export default function Feed({ only }: { only?: string }) {
     {!only && <HomeNotices island={island} />}
     <div className="filters">
     {!only && <div className="tabs">{TABS.map(t =>
-      <button key={t} aria-pressed={t === tab} onClick={() => show(t)}>{T(t === "all" ? "All" : t === "sell" ? "Sell/Buy" : t === "homemade" ? "Homemade" : t)}</button>)}</div>}
+      <button key={t} aria-pressed={t === tab} onClick={() => show(t)}>{T(t === "all" ? "All" : t === "sell" ? "Sell/Buy" : t)}</button>)}</div>}
     <div className="findbar">
       <input type="search" dir="auto" value={search} onChange={e => setSearch(e.target.value)} placeholder={T("Search items...")} aria-label={T("Search items...")} />
       <div className={island ? "pin chosen" : "pin"}>

@@ -2,7 +2,6 @@
 import { lines } from "@/lib/settings";
 import DonorAdmin from "@/components/DonorAdmin";
 import ProAdmin from "@/components/ProAdmin";
-import HomemadeAdmin from "@/components/HomemadeAdmin";
 import StoreAdmin from "@/components/StoreAdmin";
 import TwoStep from "@/components/TwoStep";
 import { ATOLLS, findIslands, type Isle } from "@/lib/islands";
@@ -38,7 +37,6 @@ export default function Admin() {
   const [applying, setApplying] = useState(0);
   const [wanting, setWanting] = useState(0);
   const [notices, setNotices] = useState<any[]>([]);
-  const [makers, setMakers] = useState<any[]>([]);
   useEffect(() => { if (ok) sb.from("pro_requests").select("user_id", { count: "exact", head: true }).eq("status", "pending").then(r => setWanting(r.count || 0)); }, [ok, users]);
   useEffect(() => { if (ok) sb.from("stores").select("id", { count: "exact", head: true }).eq("status", "pending").then(r => setApplying(r.count || 0)); }, [ok]);
 
@@ -48,7 +46,6 @@ export default function Admin() {
       // No owner_id here, so incognito posters stay private while being checked.
       sb.from("listings").select("id,type,title,title_alt,note,note_alt,category,condition,price,wants,wants_alt,landmark,handover,island,anonymous,photos").eq("approved", false).order("created_at")]);
     setNotices((await sb.from("notice_feed").select().order("created_at", { ascending: false }).limit(100)).data || []);
-    setMakers((await sb.from("homemade_sellers").select().order("created_at")).data || []);
     const error = a.error || b.error || c.error || d.error || e.error || p.error;
     setPending(p.data || []);
     if (error) setMsg(`${error.message}. Have you run supabase/roles.sql?`);
@@ -144,7 +141,7 @@ export default function Admin() {
   if (ok === undefined) return <p>{msg || "Loading…"}</p>;
   if (!ok) return <p>Admins only.</p>;
   return <div className="admin"><h1>Admin</h1>
-    <div className="tabs">{TABS.map(t => <button key={t} aria-pressed={t === tab} onClick={() => setTab(t)}>{t}{t === "Users" && makers.some(m => m.status === "pending") && " 🧺"}{t === "Approvals" && pending.length > 0 && ` (${pending.length})`}{t === "Notices" && notices.length > 0 && ` (${notices.length})`}{t === "Stores" && applying > 0 && ` (${applying})`}{t === "Users" && wanting > 0 && ` (${wanting})`}</button>)}</div>
+    <div className="tabs">{TABS.map(t => <button key={t} aria-pressed={t === tab} onClick={() => setTab(t)}>{t}{t === "Approvals" && pending.length > 0 && ` (${pending.length})`}{t === "Notices" && notices.length > 0 && ` (${notices.length})`}{t === "Stores" && applying > 0 && ` (${applying})`}{t === "Users" && wanting > 0 && ` (${wanting})`}</button>)}</div>
     <p role="status">{msg}</p>
     {backup ? <TwoStep setup onDone={() => { setBackup(false); setMsg("Backup authenticator added"); }} />
       : <button type="button" className="second" onClick={() => setBackup(true)}>Add a backup authenticator</button>}
@@ -171,12 +168,11 @@ export default function Admin() {
 
     {tab === "Stores" && <StoreAdmin onCount={setApplying} />}
 
-    {tab === "Users" && <><ProAdmin users={users} onDone={load} /><HomemadeAdmin rows={makers} users={users} run={q => run(q, "Done")} /><input type="search" placeholder="Search name, contact or island" value={uq} onChange={e => setUq(e.target.value)} />
+    {tab === "Users" && <><ProAdmin users={users} onDone={load} /><input type="search" placeholder="Search name, contact or island" value={uq} onChange={e => setUq(e.target.value)} />
       {users.filter(u => `${u.name} ${u.contact} ${u.island}`.toLowerCase().includes(uq.toLowerCase())).map(u => <div className="box" key={u.id}>
-        <b>{u.name}</b><small>{u.contact} · {u.island || "No island"} · Joined {new Date(u.joined).toLocaleDateString()} · {u.posts} posts · {u.blocked ? "Blocked" : "Active"} · {u.owner ? "Owner" : u.admin ? "Admin" : u.pro ? "Pro" : "Normal"}{makers.some(m => m.user_id === u.id && m.status === "approved") && " · 🧺 Homemade"}</small>
+        <b>{u.name}</b><small>{u.contact} · {u.island || "No island"} · Joined {new Date(u.joined).toLocaleDateString()} · {u.posts} posts · {u.blocked ? "Blocked" : "Active"} · {u.owner ? "Owner" : u.admin ? "Admin" : u.pro ? "Pro" : "Normal"}</small>
         <div className="acts"><button onClick={() => { setF({ q: "", status: "", island: "", category: "", owner: u.id }); setTab("Posts"); }}>Posts</button>
           {!u.admin && <button onClick={() => ask(u.pro ? `Make ${u.name} a normal user? Any store they have will close.` : `Make ${u.name} a Pro user? Their posts will skip approval.`, () => u.pro ? sb.from("pro_users").delete().eq("user_id", u.id) : sb.from("pro_users").insert({ user_id: u.id }))}>{u.pro ? "Remove Pro" : "Make Pro"}</button>}
-          {(() => { const on = makers.some(m => m.user_id === u.id && m.status === "approved"); return <button onClick={() => ask(on ? `Remove the Homemade tag from ${u.name}? Their homemade posts will be hidden.` : `Give ${u.name} the Homemade tag? They can sell in the Homemade section.`, () => on ? sb.from("homemade_sellers").delete().eq("user_id", u.id) : sb.from("homemade_sellers").upsert({ user_id: u.id, status: "approved", reason: null }))}>{on ? "Remove Homemade" : "Give Homemade"}</button>; })()}
           {u.id !== uid && !u.owner && <>
             {(!u.admin || u.blocked) && <button onClick={() => ask(`${u.blocked ? "Unblock" : "Block"} ${u.name}?`, () => u.blocked ? sb.from("blocked").delete().eq("user_id", u.id) : sb.from("blocked").insert({ user_id: u.id }))}>{u.blocked ? "Unblock" : "Block"}</button>}
             {users.find(x => x.id === uid)?.owner && <button onClick={() => ask(`${u.admin ? "Remove admin from" : "Make admin:"} ${u.name}?`, () => u.admin ? sb.from("admins").delete().eq("user_id", u.id) : sb.from("admins").insert({ user_id: u.id }))}>{u.admin ? "Remove admin" : "Make admin"}</button>}</>}</div>

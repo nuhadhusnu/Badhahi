@@ -221,4 +221,4 @@ fieldset.alt legend{font-size:13px;color:var(--soft);padding:0 4px}
 .bloodred .donor .call{background:#fbe9e7}
 .cta.second.bloodbtn{background:#fbe9e7;color:#b3261e}
 .newtag{background:#e4f2f1;color:var(--teal);font-size:11px;font-weight:700;padding:1px 8px;border-radius:10px;align-self:center}
-.filters .tabs{overflow-x:auto;scrollbar-width:none}.filters .tabs::-webkit-scrollbar{display:none}.filters .tabs>button{flex:0 0 auto;white-space:nowrap}
+.modal{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px}.modal .box{background:var(--bg,#fff8ec);max-width:420px;max-height:85vh;overflow:auto;display:flex;flex-direction:column;gap:10px}.modal ul{margin:0;padding-inline-start:20px;line-height:1.6}

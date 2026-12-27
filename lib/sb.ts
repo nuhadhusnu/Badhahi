@@ -1,7 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 // Singapore project. Both values are public (they ship to every browser); row security protects the data.
 export const sb = createClient("https://lmnlenuxmlesrqeclbgw.supabase.co", "sb_publishable_pvlMyGAxc_MezBCqnk42Bg_znarQNwZ");
-export const CATS = ["Home","Baby & Kids","Electronics","Clothes","Plants/Produce","Other"];
+export const CATS = ["Home","Baby & Kids","Electronics","Clothes","Plants/Produce","Homemade","Food","Other"];
 export const label = (type: string, s: string) =>
   type === "ask" ? { open: "Needed", reserved: "Arranged", done: "Fulfilled" }[s]
   : { open: "Available", reserved: "Unavailable", done: { give: "Given", swap: "Swapped", sell: "Sold" }[type] }[s];
@@ -48,4 +48,3 @@ export async function sendDoc(uid: string, file: File) {
   return path;
 }
 export const BLOOD = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
-export const HOME_CATS = ["Food","Art & crafts","Other"];
