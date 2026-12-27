@@ -43,6 +43,8 @@ export default function MyStore() {
       const { error } = await sb.rpc("apply_store", { store_name: f.get("name"), store_about: f.get("about"),
         id_file: await sendDoc(uid, f.get("id") as File), reg_file: await sendDoc(uid, f.get("reg") as File) });
       if (error) throw error;
+      const asked = await sb.rpc("store_homemade", { want: f.has("homemade") });
+      if (asked.error) throw asked.error;
       // The logo is optional, and can be added later if this fails.
       await saveLogo(f.get("logo") as File).catch(() => {});
       await load();
@@ -62,6 +64,7 @@ export default function MyStore() {
       <label className="upload">{T("Store logo (optional)")}<input name="logo" type="file" accept="image/*" /></label>
       <label className="upload">{T("ID card copy (photo or PDF)")}<input name="id" type="file" accept="image/*,application/pdf" required /></label>
       <label className="upload">{T("Business registration copy (photo or PDF)")}<input name="reg" type="file" accept="image/*,application/pdf" required /></label>
+      <label><input type="checkbox" name="homemade" />{T("We also want to sell in the Homemade section")}</label>
       <label><input type="checkbox" required />{T("These documents are mine and valid. Only Badhahi admins can see them.")}</label>
       <button disabled={busy}>{T(busy ? "Uploading…" : "Send application")}</button>
     </form>}

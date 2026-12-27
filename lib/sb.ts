@@ -48,3 +48,4 @@ export async function sendDoc(uid: string, file: File) {
   return path;
 }
 export const BLOOD = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
+export const HOME_CATS = ["Food","Art & crafts","Other"];
